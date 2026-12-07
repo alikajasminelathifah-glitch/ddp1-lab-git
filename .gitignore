@@ -1,0 +1,30 @@
+# Lingkungan & rahasia
+.env
+.env.*
+!.env.example
+
+# Database runtime & folder instance
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Cache Python & pengujian
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

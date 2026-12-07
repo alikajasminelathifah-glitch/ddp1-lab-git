@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}TemuBalik UI{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{{ url_for('main.index') }}">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+            <circle cx="12" cy="12" r="2.2"></circle>
+          </svg>
+        </span>
+        <span>TemuBalik UI</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Navigasi utama">
+        {% if endpoint_exists('items.list_items') %}
+          <a class="nav-link" href="{{ url_for('items.list_items') }}"
+             {% if request.endpoint == 'items.list_items' %}aria-current="page"{% endif %}>
+            Daftar Barang
+          </a>
+        {% endif %}
+
+        {% if current_user.is_authenticated %}
+          <a class="nav-link" href="{{ url_for('main.dashboard') }}"
+             {% if request.endpoint == 'main.dashboard' %}aria-current="page"{% endif %}>
+            Dashboard
+          </a>
+
+          {% if endpoint_exists('matches.list_matches') %}
+            <a class="nav-link" href="{{ url_for('matches.list_matches') }}"
+               {% if request.endpoint == 'matches.list_matches' %}aria-current="page"{% endif %}>
+              Kecocokan
+            </a>
+          {% endif %}
+
+          {% if endpoint_exists('main.notifications') %}
+            <a class="nav-link" href="{{ url_for('main.notifications') }}"
+               {% if request.endpoint == 'main.notifications' %}aria-current="page"{% endif %}>
+              Notifikasi
+            </a>
+          {% endif %}
+
+          <form class="inline-form" method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-ghost" data-loading-text="Keluar...">Keluar</button>
+          </form>
+        {% else %}
+          <a class="nav-link" href="{{ url_for('auth.login') }}"
+             {% if request.endpoint == 'auth.login' %}aria-current="page"{% endif %}>
+            Masuk
+          </a>
+          <a class="btn btn-primary" href="{{ url_for('auth.register') }}">
+            Daftar akun
+          </a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-main">
+    <div class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-list" aria-live="polite">
+            {% for category, message in messages %}
+              {% set alert_class = category if category in ['success', 'warning', 'error', 'info'] else 'info' %}
+              <div class="alert alert-{{ alert_class }}" role="{{ 'alert' if alert_class == 'error' else 'status' }}">
+                <span class="alert-icon" aria-hidden="true">
+                  {% if alert_class == 'success' %}
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
+                  {% elif alert_class == 'error' %}
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m15 9-6 6"></path><path d="m9 9 6 6"></path></svg>
+                  {% elif alert_class == 'warning' %}
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
+                  {% else %}
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+                  {% endif %}
+                </span>
+                <div class="alert-body">{{ message }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><strong>TemuBalik UI</strong> — Prototipe tugas proyek Dasar-Dasar Pemrograman 1 (2026).</p>
+      <p>Bukan layanan resmi Universitas Indonesia dan belum terhubung SSO UI. Jangan masukkan data sensitif pribadi.</p>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

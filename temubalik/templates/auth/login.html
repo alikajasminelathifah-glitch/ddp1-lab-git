@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Masuk — TemuBalik UI{% endblock %}
+
+{% block content %}
+<section class="panel panel-narrow" aria-labelledby="login-title">
+  <h1 id="login-title">Masuk ke TemuBalik UI</h1>
+  <p class="page-subtitle" style="margin-block-end: var(--space-6);">
+    Masuk untuk melapor barang, meninjau klaim, atau memindai QR serah terima.
+  </p>
+
+  {% if errors.get('general') %}
+    <div class="alert alert-error" role="alert" style="margin-block-end: var(--space-5);">
+      <span class="alert-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m15 9-6 6"></path><path d="m9 9 6 6"></path></svg>
+      </span>
+      <div class="alert-body">{{ errors['general'] }}</div>
+    </div>
+  {% endif %}
+
+  <form class="form-stack" method="post" action="{{ url_for('auth.login') }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if next_url %}
+      <input type="hidden" name="next" value="{{ next_url }}">
+    {% endif %}
+
+    <div class="field">
+      <label class="field-label" for="email">Alamat email</label>
+      <input
+        class="field-input"
+        id="email"
+        name="email"
+        type="email"
+        maxlength="120"
+        autocomplete="email"
+        required
+        value="{{ form_data.email }}"
+        aria-invalid="{{ 'true' if errors.get('email') else 'false' }}"
+        {% if errors.get('email') %}aria-describedby="email-error"{% endif %}
+      >
+      {% if errors.get('email') %}
+        <p class="field-error" id="email-error">{{ errors['email'] }}</p>
+      {% endif %}
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="password">Kata sandi</label>
+      <input
+        class="field-input"
+        id="password"
+        name="password"
+        type="password"
+        maxlength="128"
+        autocomplete="current-password"
+        required
+        aria-invalid="{{ 'true' if errors.get('password') else 'false' }}"
+        {% if errors.get('password') %}aria-describedby="password-error"{% endif %}
+      >
+      {% if errors.get('password') %}
+        <p class="field-error" id="password-error">{{ errors['password'] }}</p>
+      {% endif %}
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block" data-loading-text="Memeriksa akun...">
+      Masuk ke akun
+    </button>
+  </form>
+
+  <p class="form-footer">
+    Belum punya akun? <a href="{{ url_for('auth.register') }}">Daftar akun baru</a>.
+  </p>
+</section>
+{% endblock %}

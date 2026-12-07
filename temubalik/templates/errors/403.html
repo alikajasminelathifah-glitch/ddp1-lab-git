@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Akses Ditolak (403) — TemuBalik UI{% endblock %}
+
+{% block content %}
+<section class="panel panel-narrow" aria-labelledby="err-403-title">
+  <h1 id="err-403-title">Akses tidak diizinkan</h1>
+  <p>
+    Akun yang sedang kamu gunakan tidak memiliki hak untuk membuka halaman atau
+    melakukan tindakan ini. Jika sedang memindai QR serah terima, pastikan kamu
+    masuk dengan akun pemilik barang yang mengajukan klaim.
+  </p>
+  <div class="action-row">
+    <a class="btn btn-primary" href="{{ url_for('main.dashboard' if current_user.is_authenticated else 'main.index') }}">
+      Kembali ke halaman utama
+    </a>
+  </div>
+</section>
+{% endblock %}

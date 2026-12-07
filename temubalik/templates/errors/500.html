@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Gangguan Server (500) — TemuBalik UI{% endblock %}
+
+{% block content %}
+<section class="panel panel-narrow" aria-labelledby="err-500-title">
+  <h1 id="err-500-title">Terjadi gangguan di server</h1>
+  <p>
+    Permintaanmu belum bisa diproses saat ini. Coba ulangi beberapa saat lagi
+    atau kembali ke beranda.
+  </p>
+  <div class="action-row">
+    <a class="btn btn-primary" href="{{ url_for('main.index') }}">Kembali ke beranda</a>
+  </div>
+</section>
+{% endblock %}

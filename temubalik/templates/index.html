@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}TemuBalik UI — Kembalikan Barang Kampus dengan Aman{% endblock %}
+
+{% block content %}
+<section class="hero" aria-labelledby="hero-title">
+  <div>
+    <h1 id="hero-title">Barang hilang di kampus, kembali ke pemilik yang tepat.</h1>
+    <p class="hero-lead">
+      TemuBalik UI mencocokkan laporan kehilangan dan penemuan secara otomatis,
+      memverifikasi ciri rahasia barang, lalu mencatat serah terima langsung
+      lewat QR sementara dan konfirmasi kedua pihak.
+    </p>
+
+    <div class="action-row">
+      {% if endpoint_exists('items.report_lost') %}
+        <a class="btn btn-primary" href="{{ url_for('items.report_lost') }}">
+          Laporkan barang hilang
+        </a>
+        <a class="btn btn-accent" href="{{ url_for('items.report_found') }}">
+          Laporkan barang temuan
+        </a>
+      {% elif current_user.is_authenticated %}
+        <a class="btn btn-primary" href="{{ url_for('main.dashboard') }}">
+          Buka dashboard
+        </a>
+      {% else %}
+        <a class="btn btn-primary" href="{{ url_for('auth.register') }}">
+          Mulai lapor sekarang
+        </a>
+        <a class="btn btn-secondary" href="{{ url_for('auth.login') }}">
+          Masuk ke akun
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <aside class="story-box" aria-labelledby="story-title">
+    <h2 id="story-title">Contoh alur: dompet Andi kembali dalam satu pertemuan</h2>
+    <p>
+      Andi kehilangan dompet kulit hitam di sekitar Fasilkom. Di hari yang sama,
+      Budi menemukannya dekat Perpustakaan UI.
+    </p>
+    <ol class="story-steps">
+      <li>Sistem menemukan kecocokan kategori, warna, area berdekatan, dan waktu.</li>
+      <li>Andi menjawab ciri rahasia di dalam dompet; Budi menyetujui klaim.</li>
+      <li>Saat bertemu, Budi menerbitkan QR 3 menit, Andi memindainya, lalu keduanya mengonfirmasi serah terima.</li>
+    </ol>
+  </aside>
+</section>
+{% endblock %}

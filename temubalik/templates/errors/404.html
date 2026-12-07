@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Halaman Tidak Ditemukan (404) — TemuBalik UI{% endblock %}
+
+{% block content %}
+<section class="panel panel-narrow" aria-labelledby="err-404-title">
+  <h1 id="err-404-title">Halaman tidak ditemukan</h1>
+  <p>
+    Tautan yang kamu buka mungkin keliru, sudah kedaluwarsa, atau data terkait
+    tidak lagi tersedia.
+  </p>
+  <div class="action-row">
+    <a class="btn btn-primary" href="{{ url_for('main.index') }}">Kembali ke beranda</a>
+    {% if current_user.is_authenticated %}
+      <a class="btn btn-secondary" href="{{ url_for('main.dashboard') }}">Buka dashboard</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

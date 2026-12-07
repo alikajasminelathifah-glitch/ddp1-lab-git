@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — TemuBalik UI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Halo, {{ current_user.name }}</h1>
+    <p class="page-subtitle">Pantau laporan kehilangan, barang temuan, dan proses serah terimamu di sini.</p>
+  </div>
+  {% if endpoint_exists('items.report_lost') %}
+    <div class="action-row">
+      <a class="btn btn-primary" href="{{ url_for('items.report_lost') }}">Laporkan barang hilang</a>
+      <a class="btn btn-accent" href="{{ url_for('items.report_found') }}">Laporkan barang temuan</a>
+    </div>
+  {% endif %}
+</div>
+
+<section class="stats-strip" aria-label="Ringkasan akun">
+  <div class="stat-item">
+    <span class="stat-label">Laporan hilang</span>
+    <span class="stat-value">{{ summary.lost_total }}</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-label">Laporan temuan</span>
+    <span class="stat-value">{{ summary.found_total }}</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-label">Notifikasi belum dibaca</span>
+    <span class="stat-value">{{ summary.unread_notifications }}</span>
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="empty-activity-title">
+  <h2 id="empty-activity-title" style="margin-block-start: 0;">Langkah berikutnya</h2>
+  {% if endpoint_exists('items.report_lost') %}
+    <p>Belum ada laporan aktif. Buat laporan kehilangan atau penemuan untuk memulai pencocokan otomatis.</p>
+    <div class="action-row">
+      <a class="btn btn-primary" href="{{ url_for('items.report_lost') }}">Laporkan barang hilang</a>
+      <a class="btn btn-secondary" href="{{ url_for('items.list_items') }}">Telusuri daftar barang</a>
+    </div>
+  {% else %}
+    <p>Fondasi akun dan database sudah aktif. Fitur pelaporan barang akan tersedia setelah Milestone 2 digabungkan.</p>
+  {% endif %}
+</section>
+{% endblock %}
