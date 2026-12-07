@@ -8,7 +8,7 @@ from flask import Flask, render_template
 from flask_wtf.csrf import CSRFProtect
 
 from config import Config
-from temubalik import auth, db, main
+from temubalik import auth, db, items, main
 from temubalik.timeutils import utc_str_to_wib_display
 
 csrf = CSRFProtect()
@@ -43,9 +43,10 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
 
         return {"endpoint_exists": endpoint_exists}
 
-    # Blueprint aktif pada M1 (M2-M6 akan mendaftarkan blueprint fitur di sini)
+    # Blueprint aktif (M1: main, auth; M2: items; M3-M5 menyusul)
     app.register_blueprint(main.bp)
     app.register_blueprint(auth.bp)
+    app.register_blueprint(items.bp)
 
     # Halaman error berbahasa Indonesia dengan jalan keluar jelas
     @app.errorhandler(403)
