@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% set is_lost = (report_type == 'lost') %}
+{% block title %}{{ 'Laporkan Barang Hilang' if is_lost else 'Laporkan Barang Temuan' }} — TemuBalik UI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ 'Laporkan barang hilang' if is_lost else 'Laporkan barang temuan' }}</h1>
+    <p class="page-subtitle">
+      {% if is_lost %}
+        Isi informasi umum agar sistem bisa mencocokkan dengan laporan temuan, lalu tambahkan ciri rahasia untuk bukti kepemilikan.
+      {% else %}
+        Tulis informasi umum barang yang kamu temukan. Simpan ciri rahasia di kolom privat agar hanya pemilik asli yang bisa menjawabnya.
+      {% endif %}
+    </p>
+  </div>
+  <a class="btn btn-secondary" href="{{ url_for('items.list_items') }}">Lihat daftar barang</a>
+</div>
+
+<section class="panel panel-form" aria-labelledby="form-section-title">
+  <form
+    class="form-stack"
+    method="post"
+    action="{{ url_for('items.report_lost' if is_lost else 'items.report_found') }}"
+    novalidate
+  >
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <fieldset class="form-group">
+      <legend id="form-section-title" class="group-legend">Informasi publik (ditampilkan di daftar barang)</legend>
+      <p class="field-hint">Bagian ini membantu pencocokan otomatis. Jangan tulis nomor HP, NIK, atau alamat pribadi di sini.</p>
+
+      <div class="field">
+        <label class="field-label" for="title">Nama atau judul barang</label>
+        <input
+          class="field-input"
+          id="title"
+          name="title"
+          type="text"
+          maxlength="120"
+          placeholder="{{ 'Contoh: Dompet kulit hitam lipat dua' if is_lost else 'Contoh: Dompet kulit hitam ditemukan dekat meja baca' }}"
+          required
+          value="{{ form_data.title }}"
+          aria-invalid="{{ 'true' if errors.get('title') else 'false' }}"
+          {% if errors.get('title') %}aria-describedby="title-error"{% endif %}
+        >
+        {% if errors.get('title') %}
+          <p class="field-error" id="title-error">{{ errors['title'] }}</p>
+        {% endif %}
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label class="field-label" for="category">Kategori barang</label>
+          <select
+            class="field-input"
+            id="category"
+            name="category"
+            required
+            aria-invalid="{{ 'true' if errors.get('category') else 'false' }}"
+            {% if errors.get('category') %}aria-describedby="category-error"{% endif %}
+          >
+            <option value="">Pilih kategori</option>
+            {% for cat in categories %}
+              <option value="{{ cat }}" {% if form_data.category == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+          {% if errors.get('category') %}
+            <p class="field-error" id="category-error">{{ errors['category'] }}</p>
+          {% endif %}
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="color">Warna dominan</label>
+          <select
+            class="field-input"
+            id="color"
+            name="color"
+            required
+            aria-invalid="{{ 'true' if errors.get('color') else 'false' }}"
+            {% if errors.get('color') %}aria-describedby="color-error"{% endif %}
+          >
+            <option value="">Pilih warna</option>
+            {% for col in colors %}
+              <option value="{{ col }}" {% if form_data.color == col %}selected{% endif %}>{{ col }}</option>
+            {% endfor %}
+          </select>
+          {% if errors.get('color') %}
+            <p class="field-error" id="color-error">{{ errors['color'] }}</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="brand">Merek (opsional)</label>
+        <p class="field-hint" id="brand-hint">Kosongkan jika tidak tahu atau tidak bermerek; sistem tidak akan mengurangi skor kecocokan.</p>
+        <input
+          class="field-input"
+          id="brand"
+          name="brand"
+          type="text"
+          maxlength="60"
+          placeholder="Contoh: Eiger, Casio, Corkcicle"
+          value="{{ form_data.brand }}"
+          aria-invalid="{{ 'true' if errors.get('brand') else 'false' }}"
+          aria-describedby="brand-hint{% if errors.get('brand') %} brand-error{% endif %}"
+        >
+        {% if errors.get('brand') %}
+          <p class="field-error" id="brand-error">{{ errors['brand'] }}</p>
+        {% endif %}
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label class="field-label" for="location_zone">
+            {{ 'Area perkiraan hilang' if is_lost else 'Area barang ditemukan' }}
+          </label>
+          <select
+            class="field-input"
+            id="location_zone"
+            name="location_zone"
+            required
+            aria-invalid="{{ 'true' if errors.get('location_zone') else 'false' }}"
+            {% if errors.get('location_zone') %}aria-describedby="location-zone-error"{% endif %}
+          >
+            <option value="">Pilih area kampus</option>
+            {% for zone in campus_zones %}
+              <option value="{{ zone }}" {% if form_data.location_zone == zone %}selected{% endif %}>{{ zone }}</option>
+            {% endfor %}
+          </select>
+          {% if errors.get('location_zone') %}
+            <p class="field-error" id="location-zone-error">{{ errors['location_zone'] }}</p>
+          {% endif %}
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="event_at">
+            {{ 'Perkiraan waktu hilang (WIB)' if is_lost else 'Waktu barang ditemukan (WIB)' }}
+          </label>
+          <input
+            class="field-input tabular"
+            id="event_at"
+            name="event_at"
+            type="datetime-local"
+            required
+            value="{{ form_data.event_at }}"
+            aria-invalid="{{ 'true' if errors.get('event_at') else 'false' }}"
+            {% if errors.get('event_at') %}aria-describedby="event-at-error"{% endif %}
+          >
+          {% if errors.get('event_at') %}
+            <p class="field-error" id="event-at-error">{{ errors['event_at'] }}</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="description_public">Deskripsi umum</label>
+        <p class="field-hint" id="desc-hint">Sebutkan bentuk, ukuran, atau kondisi luar barang yang aman dilihat publik (maks. 600 karakter).</p>
+        <textarea
+          class="field-input field-textarea"
+          id="description_public"
+          name="description_public"
+          rows="4"
+          maxlength="600"
+          required
+          aria-invalid="{{ 'true' if errors.get('description_public') else 'false' }}"
+          aria-describedby="desc-hint{% if errors.get('description_public') %} desc-error{% endif %}"
+        >{{ form_data.description_public }}</textarea>
+        {% if errors.get('description_public') %}
+          <p class="field-error" id="desc-error">{{ errors['description_public'] }}</p>
+        {% endif %}
+      </div>
+    </fieldset>
+
+    <hr class="section-divider">
+
+    <fieldset class="form-group">
+      <legend class="group-legend">Informasi privat (hanya terlihat olehmu)</legend>
+      <p class="field-hint">
+        Tidak ditampilkan ke pengguna lain. Digunakan sebagai acuan verifikasi ketika ada klaim kepemilikan.
+      </p>
+
+      <div class="field">
+        <label class="field-label" for="private_clue">Ciri khusus rahasia (disarankan)</label>
+        <p class="field-hint" id="clue-hint">
+          {% if is_lost %}
+            Contoh: Ada stiker kecil di sisi dalam, isi kartu tertentu (tanpa nomor lengkap), atau goresan khusus.
+          {% else %}
+            Contoh: Isi barang atau tanda kecil yang hanya diketahui pemilik asli (tanpa menulis data sensitif penuh).
+          {% endif %}
+        </p>
+        <textarea
+          class="field-input field-textarea"
+          id="private_clue"
+          name="private_clue"
+          rows="3"
+          maxlength="400"
+          aria-invalid="{{ 'true' if errors.get('private_clue') else 'false' }}"
+          aria-describedby="clue-hint{% if errors.get('private_clue') %} clue-error{% endif %}"
+        >{{ form_data.private_clue }}</textarea>
+        {% if errors.get('private_clue') %}
+          <p class="field-error" id="clue-error">{{ errors['private_clue'] }}</p>
+        {% endif %}
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="location_detail_private">Detail lokasi spesifik (opsional, privat)</label>
+        <input
+          class="field-input"
+          id="location_detail_private"
+          name="location_detail_private"
+          type="text"
+          maxlength="200"
+          placeholder="Contoh: Ruang 2304 lantai 2, baris kursi dekat jendela"
+          value="{{ form_data.location_detail_private }}"
+          aria-invalid="{{ 'true' if errors.get('location_detail_private') else 'false' }}"
+          {% if errors.get('location_detail_private') %}aria-describedby="loc-private-error"{% endif %}
+        >
+        {% if errors.get('location_detail_private') %}
+          <p class="field-error" id="loc-private-error">{{ errors['location_detail_private'] }}</p>
+        {% endif %}
+      </div>
+    </fieldset>
+
+    <div class="action-row">
+      <button
+        type="submit"
+        class="btn {{ 'btn-primary' if is_lost else 'btn-accent' }}"
+        data-loading-text="Menyimpan laporan..."
+      >
+        {{ 'Simpan laporan kehilangan' if is_lost else 'Simpan laporan temuan' }}
+      </button>
+      <a class="btn btn-secondary" href="{{ url_for('main.dashboard') }}">Batal</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

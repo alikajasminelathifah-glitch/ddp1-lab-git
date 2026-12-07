@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}Daftar Barang — TemuBalik UI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Daftar barang kampus</h1>
+    <p class="page-subtitle tabular">
+      Menampilkan {{ items|length }} dari {{ total_items }} laporan tercatat.
+    </p>
+  </div>
+  <div class="action-row" style="margin-block-start: 0;">
+    <a class="btn btn-primary" href="{{ url_for('items.report_lost') }}">Laporkan barang hilang</a>
+    <a class="btn btn-accent" href="{{ url_for('items.report_found') }}">Laporkan barang temuan</a>
+  </div>
+</div>
+
+<section class="panel filter-panel" aria-label="Pencarian dan filter barang">
+  <form class="filter-form" method="get" action="{{ url_for('items.list_items') }}">
+    <div class="field filter-search">
+      <label class="field-label" for="q">Cari barang</label>
+      <input
+        class="field-input"
+        id="q"
+        name="q"
+        type="search"
+        maxlength="100"
+        placeholder="Kata kunci: dompet, kunci, merek, warna..."
+        value="{{ filters.q }}"
+      >
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="type">Jenis laporan</label>
+      <select class="field-input" id="type" name="type">
+        <option value="">Semua jenis</option>
+        <option value="lost" {% if filters.type == 'lost' %}selected{% endif %}>Barang Hilang</option>
+        <option value="found" {% if filters.type == 'found' %}selected{% endif %}>Barang Temuan</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="category">Kategori</label>
+      <select class="field-input" id="category" name="category">
+        <option value="">Semua kategori</option>
+        {% for cat in categories %}
+          <option value="{{ cat }}" {% if filters.category == cat %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="location_zone">Area kampus</label>
+      <select class="field-input" id="location_zone" name="location_zone">
+        <option value="">Semua area</option>
+        {% for zone in campus_zones %}
+          <option value="{{ zone }}" {% if filters.location_zone == zone %}selected{% endif %}>{{ zone }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-actions">
+      <button type="submit" class="btn btn-primary" data-loading-text="Mencari...">Terapkan filter</button>
+      {% if has_active_filters %}
+        <a class="btn btn-secondary" href="{{ url_for('items.list_items') }}">Reset filter</a>
+      {% endif %}
+    </div>
+  </form>
+</section>
+
+{% if items %}
+  <ul class="item-list" aria-label="Hasil daftar barang">
+    {% for item in items %}
+      <li class="item-row">
+        <div class="item-row-main">
+          <div class="badge-row">
+            <span class="badge {{ 'badge-lost' if item['report_type'] == 'lost' else 'badge-found' }}">
+              {% if item['report_type'] == 'lost' %}
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+              {% else %}
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+              {% endif %}
+              <span>{{ report_type_labels.get(item['report_type'], item['report_type']) }}</span>
+            </span>
+
+            <span class="badge badge-status-{{ item['status'] }}">
+              {{ status_labels.get(item['status'], item['status']) }}
+            </span>
+          </div>
+
+          <h2 class="item-title">
+            <a href="{{ url_for('items.detail', item_id=item['id']) }}">{{ item['title'] }}</a>
+          </h2>
+
+          <p class="item-excerpt">{{ item['description_public'] }}</p>
+
+          <dl class="item-meta">
+            <div>
+              <dt>Kategori</dt>
+              <dd>{{ item['category'] }}</dd>
+            </div>
+            <div>
+              <dt>Warna</dt>
+              <dd>{{ item['color'] }}{% if item['brand'] %} &middot; {{ item['brand'] }}{% endif %}</dd>
+            </div>
+            <div>
+              <dt>Area</dt>
+              <dd>{{ item['location_zone'] }}</dd>
+            </div>
+            <div>
+              <dt>Waktu kejadian</dt>
+              <dd class="tabular">{{ item['event_at'] | wib }}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="item-row-action">
+          <a class="btn btn-secondary" href="{{ url_for('items.detail', item_id=item['id']) }}">
+            Lihat detail
+          </a>
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+
+  {% if total_pages > 1 %}
+    <nav class="pagination" aria-label="Navigasi halaman daftar barang">
+      {% if page > 1 %}
+        <a
+          class="btn btn-secondary"
+          href="{{ url_for('items.list_items', q=filters.q, type=filters.type, category=filters.category, location_zone=filters.location_zone, page=page-1) }}"
+        >
+          Halaman sebelumnya
+        </a>
+      {% else %}
+        <span class="btn btn-secondary btn-disabled-link" aria-disabled="true">Halaman sebelumnya</span>
+      {% endif %}
+
+      <span class="pagination-info tabular">Halaman {{ page }} dari {{ total_pages }}</span>
+
+      {% if page < total_pages %}
+        <a
+          class="btn btn-secondary"
+          href="{{ url_for('items.list_items', q=filters.q, type=filters.type, category=filters.category, location_zone=filters.location_zone, page=page+1) }}"
+        >
+          Halaman berikutnya
+        </a>
+      {% else %}
+        <span class="btn btn-secondary btn-disabled-link" aria-disabled="true">Halaman berikutnya</span>
+      {% endif %}
+    </nav>
+  {% endif %}
+{% else %}
+  <section class="panel empty-state" aria-labelledby="empty-list-title">
+    {% if has_active_filters %}
+      <h2 id="empty-list-title">Tidak ada barang yang cocok dengan filter ini</h2>
+      <p>
+        Coba ubah kata kunci atau perluas area kampus. Jika barangmu belum ada di
+        daftar, buat laporan supaya sistem otomatis memberi tahu saat ada pasangan yang cocok.
+      </p>
+      <div class="action-row">
+        <a class="btn btn-primary" href="{{ url_for('items.list_items') }}">Reset filter</a>
+        <a class="btn btn-secondary" href="{{ url_for('items.report_lost') }}">Laporkan barang hilang</a>
+      </div>
+    {% else %}
+      <h2 id="empty-list-title">Belum ada laporan barang di kampus</h2>
+      <p>
+        Mulai dengan melaporkan barang yang hilang atau barang yang kamu temukan
+        di sekitar UI agar pencocokan otomatis bisa berjalan.
+      </p>
+      <div class="action-row">
+        <a class="btn btn-primary" href="{{ url_for('items.report_lost') }}">Laporkan barang hilang</a>
+        <a class="btn btn-accent" href="{{ url_for('items.report_found') }}">Laporkan barang temuan</a>
+      </div>
+    {% endif %}
+  </section>
+{% endif %}
+{% endblock %}
