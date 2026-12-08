@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Daftar Klaim &amp; Serah Terima — TemuBalik UI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Klaim &amp; serah terima</h1>
+    <p class="page-subtitle">
+      Pantau klaim yang masuk pada barang temuanmu serta klaim kepemilikan yang kamu ajukan.
+    </p>
+  </div>
+  <a class="btn btn-secondary" href="{{ url_for('matches.list_matches') }}">Lihat kandidat kecocokan</a>
+</div>
+
+<section class="panel" style="margin-block-end: var(--space-6);" aria-labelledby="incoming-claims-title">
+  <h2 id="incoming-claims-title" style="margin-block-start: 0;">Klaim masuk (kamu sebagai penemu)</h2>
+  {% if incoming_claims %}
+    <ul class="claim-list">
+      {% for claim in incoming_claims %}
+        <li class="claim-row">
+          <div style="min-width: 0;">
+            <div class="badge-row" style="margin-block-end: var(--space-2);">
+              <span class="badge badge-claim-{{ claim.status|lower }}">{{ claim.status_label }}</span>
+              <span class="field-hint tabular">Klaim #{{ claim.id }} &middot; {{ claim.created_at_utc | wib }}</span>
+            </div>
+            <h3 class="item-title" style="margin-block-start: 0;">{{ claim.item_title }}</h3>
+            <p class="field-hint">Diajukan oleh {{ claim.other_party_name }} &middot; Area {{ claim.location_zone }}</p>
+          </div>
+          <div class="action-row" style="margin-block-start: 0;">
+            {% if claim.status in ('APPROVED', 'COMPLETED') %}
+              <a class="btn btn-primary" href="{{ url_for('handoffs.detail_handoff', claim_id=claim.id) }}">
+                {{ 'Lihat bukti serah terima' if claim.status == 'COMPLETED' else 'Buka serah terima QR' }}
+              </a>
+            {% else %}
+              <a class="btn btn-primary" href="{{ url_for('claims.detail_claim', claim_id=claim.id) }}">Tinjau klaim</a>
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="field-hint" style="margin: 0;">
+      Belum ada klaim yang masuk untuk barang temuanmu.
+    </p>
+  {% endif %}
+</section>
+
+<section class="panel" aria-labelledby="outgoing-claims-title">
+  <h2 id="outgoing-claims-title" style="margin-block-start: 0;">Klaim yang kamu ajukan (sebagai pemilik)</h2>
+  {% if outgoing_claims %}
+    <ul class="claim-list">
+      {% for claim in outgoing_claims %}
+        <li class="claim-row">
+          <div style="min-width: 0;">
+            <div class="badge-row" style="margin-block-end: var(--space-2);">
+              <span class="badge badge-claim-{{ claim.status|lower }}">{{ claim.status_label }}</span>
+              <span class="field-hint tabular">Klaim #{{ claim.id }} &middot; {{ claim.created_at_utc | wib }}</span>
+            </div>
+            <h3 class="item-title" style="margin-block-start: 0;">{{ claim.item_title }}</h3>
+            <p class="field-hint">Ditemukan oleh {{ claim.other_party_name }} &middot; Area {{ claim.location_zone }}</p>
+          </div>
+          <div class="action-row" style="margin-block-start: 0;">
+            {% if claim.status in ('APPROVED', 'COMPLETED') %}
+              <a class="btn btn-primary" href="{{ url_for('handoffs.detail_handoff', claim_id=claim.id) }}">
+                {{ 'Lihat bukti serah terima' if claim.status == 'COMPLETED' else 'Buka serah terima QR' }}
+              </a>
+            {% endif %}
+            <a class="btn btn-secondary" href="{{ url_for('claims.detail_claim', claim_id=claim.id) }}">Detail klaim</a>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="field-hint" style="margin: 0;">
+      Kamu belum mengajukan klaim apa pun. Cari barangmu lewat
+      <a href="{{ url_for('matches.list_matches') }}">Kandidat Kecocokan</a> atau
+      <a href="{{ url_for('items.list_items', type='found') }}">Daftar Barang Temuan</a>.
+    </p>
+  {% endif %}
+</section>
+{% endblock %}

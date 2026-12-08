@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% block title %}Serah Terima QR #{{ claim.id }} — TemuBalik UI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div style="min-width: 0;">
+    <div class="badge-row" style="margin-block-end: var(--space-3);">
+      <span class="badge badge-claim-{{ claim.status|lower }}">{{ claim.status_label }}</span>
+      <span class="field-hint">Area {{ item['location_zone'] }}</span>
+    </div>
+    <h1 class="detail-title">Serah terima: {{ item['title'] }}</h1>
+    <p class="page-subtitle">
+      Penemu: {{ claim.finder_name }} &middot; Pemilik: {{ claim.claimant_name }}
+    </p>
+  </div>
+  <a class="btn btn-secondary" href="{{ url_for('claims.detail_claim', claim_id=claim.id) }}">Kembali ke klaim</a>
+</div>
+
+<ol class="stepper" aria-label="Tahapan serah terima">
+  <li class="step {{ 'step-done' if stage in ('token_active', 'waiting_finder', 'completed') else 'step-current' }}">
+    <strong>1. Terbitkan QR</strong>
+    <span>Penemu membuat kode sekali pakai (3 menit)</span>
+  </li>
+  <li class="step {{ 'step-done' if stage in ('waiting_finder', 'completed') else ('step-current' if stage == 'token_active' else '') }}">
+    <strong>2. Verifikasi Pemilik</strong>
+    <span>Pemilik memindai atau memasukkan kode QR</span>
+  </li>
+  <li class="step {{ 'step-done' if stage == 'completed' else ('step-current' if stage == 'waiting_finder' else '') }}">
+    <strong>3. Konfirmasi Penemu</strong>
+    <span>Penemu mengonfirmasi barang telah diserahkan</span>
+  </li>
+</ol>
+
+<section class="panel handoff-panel" aria-labelledby="handoff-task-title">
+  {% if stage == 'completed' %}
+    <h2 id="handoff-task-title" style="margin-block-start: 0;">Serah terima selesai</h2>
+    <p>
+      Kedua pihak telah mengonfirmasi pengembalian barang. Status laporan kini resmi tercatat
+      <strong>Sudah dikembalikan</strong>.
+    </p>
+    <dl class="detail-grid" style="margin-block-start: var(--space-4);">
+      <div class="detail-field">
+        <dt>Konfirmasi pemilik (QR terverifikasi)</dt>
+        <dd class="tabular">{{ claimant_confirmed_utc | wib }}</dd>
+      </div>
+      <div class="detail-field">
+        <dt>Konfirmasi akhir penemu</dt>
+        <dd class="tabular">{{ finder_confirmed_utc | wib }}</dd>
+      </div>
+    </dl>
+    <div class="action-row">
+      <a class="btn btn-primary" href="{{ url_for('items.detail', item_id=item['id']) }}">Lihat status barang</a>
+      <a class="btn btn-secondary" href="{{ url_for('main.dashboard') }}">Kembali ke dashboard</a>
+    </div>
+
+  {% elif is_finder %}
+    {% if stage == 'waiting_finder' %}
+      <h2 id="handoff-task-title" style="margin-block-start: 0;">Langkah akhir: konfirmasi penyerahan barang</h2>
+      <div class="alert alert-success" style="margin-block-end: var(--space-5);">
+        <div class="alert-body">
+          Pemilik ({{ claim.claimant_name }}) sudah memverifikasi kode QR pada
+          <strong class="tabular">{{ claimant_confirmed_utc | wib }}</strong>.
+        </div>
+      </div>
+      <p>
+        Serahkan barang secara langsung kepada pemilik, lalu tekan tombol di bawah untuk menyelesaikan transaksi serah terima.
+      </p>
+      <form method="post" action="{{ url_for('handoffs.confirm_finder_view', claim_id=claim.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-primary" data-loading-text="Menyelesaikan...">
+          Konfirmasi barang sudah diserahkan
+        </button>
+      </form>
+    {% else %}
+      <h2 id="handoff-task-title" style="margin-block-start: 0;">Terbitkan kode QR serah terima</h2>
+      <p>
+        Saat sudah bertemu langsung dengan pemilik di titik kampus yang aman, terbitkan QR sementara (berlaku 3 menit, sekali pakai).
+      </p>
+
+      {% if issued_qr %}
+        <div class="qr-box" id="qr-live-box" data-expires-at="{{ issued_qr.expires_at }}">
+          <img
+            class="qr-image"
+            src="{{ issued_qr.qr_data_uri }}"
+            alt="Kode QR serah terima sementara untuk dipindai pemilik"
+            width="240"
+            height="240"
+          >
+          <p class="qr-timer tabular" id="qr-countdown" aria-live="polite">
+            Sisa waktu berlaku: 03:00
+          </p>
+          <div class="qr-code-fallback">
+            <span class="field-hint">Kode alternatif jika pemilik mengetik manual:</span>
+            <code class="token-code">{{ issued_qr.token }}</code>
+          </div>
+          <p class="field-hint" style="margin: 0;">
+            Kode ini hanya ditampilkan satu kali. Jangan dibagikan lewat grup umum.
+          </p>
+        </div>
+      {% elif stage == 'token_active' %}
+        <div class="alert alert-info" style="margin-block-end: var(--space-4);">
+          <div class="alert-body">
+            Kode QR aktif sudah diterbitkan dan berlaku hingga
+            <strong class="tabular">{{ expires_at_utc | wib }}</strong>.
+            Jika layar tertutup sebelum dipindai, terbitkan QR baru (QR lama otomatis dibatalkan).
+          </div>
+        </div>
+      {% elif stage == 'token_expired' %}
+        <div class="alert alert-warning" style="margin-block-end: var(--space-4);">
+          <div class="alert-body">
+            Kode QR sebelumnya sudah kedaluwarsa. Terbitkan kode QR baru untuk melanjutkan.
+          </div>
+        </div>
+      {% endif %}
+
+      <div class="action-row">
+        <form method="post" action="{{ url_for('handoffs.issue_qr_view', claim_id=claim.id) }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-primary" data-loading-text="Membuat QR...">
+            {{ 'Terbitkan ulang QR baru' if stage in ('token_active', 'token_expired') or issued_qr else 'Terbitkan QR (berlaku 3 menit)' }}
+          </button>
+        </form>
+        <a class="btn btn-secondary" href="{{ url_for('handoffs.detail_handoff', claim_id=claim.id) }}">Muat ulang status</a>
+      </div>
+    {% endif %}
+
+  {% elif is_claimant %}
+    {% if stage == 'waiting_finder' %}
+      <h2 id="handoff-task-title" style="margin-block-start: 0;">Menunggu konfirmasi akhir penemu</h2>
+      <div class="alert alert-info" style="margin-block-end: var(--space-5);">
+        <div class="alert-body">
+          Kode QR darimu sudah terverifikasi pada
+          <strong class="tabular">{{ claimant_confirmed_utc | wib }}</strong>.
+        </div>
+      </div>
+      <p>
+        Setelah kamu menerima barang secara langsung, minta penemu menekan tombol
+        <strong>Konfirmasi barang sudah diserahkan</strong> di perangkatnya.
+      </p>
+      <div class="action-row">
+        <a class="btn btn-primary" href="{{ url_for('handoffs.detail_handoff', claim_id=claim.id) }}">Periksa pembaruan status</a>
+      </div>
+    {% else %}
+      <h2 id="handoff-task-title" style="margin-block-start: 0;">Verifikasi kode QR dari penemu</h2>
+      {% if stage == 'no_token' %}
+        <div class="alert alert-info" style="margin-block-end: var(--space-4);">
+          <div class="alert-body">
+            Penemu belum menerbitkan kode QR. Minta penemu menekan <strong>Terbitkan QR</strong> saat kalian bertemu, lalu muat ulang halaman ini.
+          </div>
+        </div>
+      {% elif stage == 'token_expired' %}
+        <div class="alert alert-warning" style="margin-block-end: var(--space-4);">
+          <div class="alert-body">
+            Kode QR sebelumnya sudah kedaluwarsa. Minta penemu menerbitkan QR baru.
+          </div>
+        </div>
+      {% endif %}
+
+      <p>
+        Pindai QR di layar HP penemu (salin teks hasil pindainya) atau ketik kode token yang ditampilkan, lalu kirim di bawah ini.
+      </p>
+
+      <form class="form-stack" method="post" action="{{ url_for('handoffs.confirm_claimant_view', claim_id=claim.id) }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field">
+          <label class="field-label" for="token">Kode hasil pindai QR</label>
+          <input
+            class="field-input tabular"
+            id="token"
+            name="token"
+            type="text"
+            maxlength="128"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Tempel kode QR dari penemu di sini"
+            required
+          >
+        </div>
+        <div class="action-row" style="margin-block-start: 0;">
+          <button type="submit" class="btn btn-primary" data-loading-text="Memverifikasi...">Verifikasi kode QR</button>
+          <a class="btn btn-secondary" href="{{ url_for('handoffs.detail_handoff', claim_id=claim.id) }}">Muat ulang status</a>
+        </div>
+      </form>
+    {% endif %}
+  {% endif %}
+</section>
+
+{% if issued_qr %}
+<script>
+(function () {
+  var box = document.getElementById("qr-live-box");
+  var label = document.getElementById("qr-countdown");
+  if (!box || !label) return;
+  var expiresAt = Number(box.getAttribute("data-expires-at")) * 1000;
+  function tick() {
+    var diffSec = Math.max(0, Math.floor((expiresAt - Date.now()) / 1000));
+    if (diffSec <= 0) {
+      label.textContent = "Kode QR telah kedaluwarsa. Tekan 'Terbitkan ulang QR baru'.";
+      label.classList.add("qr-timer-expired");
+      return;
+    }
+    var m = String(Math.floor(diffSec / 60)).padStart(2, "0");
+    var s = String(diffSec % 60).padStart(2, "0");
+    label.textContent = "Sisa waktu berlaku: " + m + ":" + s;
+    window.setTimeout(tick, 1000);
+  }
+  tick();
+})();
+</script>
+{% endif %}
+{% endblock %}

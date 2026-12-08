@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Kandidat Kecocokan — TemuBalik UI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Kandidat kecocokan</h1>
+    <p class="page-subtitle">
+      Skor di bawah menunjukkan tingkat kemiripan informasi publik, bukan bukti otomatis kepemilikan.
+    </p>
+  </div>
+  <div class="action-row" style="margin-block-start: 0;">
+    <a class="btn btn-secondary" href="{{ url_for('claims.list_claims') }}">Daftar klaim &amp; serah terima</a>
+    <a class="btn btn-primary" href="{{ url_for('items.report_lost') }}">Laporkan barang hilang</a>
+  </div>
+</div>
+
+{% if not has_my_items %}
+  <section class="panel empty-state" aria-labelledby="empty-matches-title">
+    <h2 id="empty-matches-title">Kamu belum memiliki laporan aktif</h2>
+    <p>
+      Buat laporan barang hilang atau temuan terlebih dahulu supaya sistem bisa
+      mencocokkannya dengan laporan mahasiswa lain secara otomatis.
+    </p>
+    <div class="action-row">
+      <a class="btn btn-primary" href="{{ url_for('items.report_lost') }}">Laporkan barang hilang</a>
+      <a class="btn btn-accent" href="{{ url_for('items.report_found') }}">Laporkan barang temuan</a>
+    </div>
+  </section>
+{% else %}
+  <div class="match-groups">
+    {% for group in match_groups %}
+      {% set my_item = group.my_item %}
+      <section class="panel" aria-labelledby="group-item-{{ my_item['id'] }}">
+        <div class="match-group-header">
+          <div style="min-width: 0;">
+            <div class="badge-row" style="margin-block-end: var(--space-2);">
+              <span class="badge {{ 'badge-lost' if my_item['report_type'] == 'lost' else 'badge-found' }}">
+                {{ report_type_labels.get(my_item['report_type'], my_item['report_type']) }} milikmu
+              </span>
+              <span class="badge badge-status-{{ my_item['status'] }}">
+                {{ status_labels.get(my_item['status'], my_item['status']) }}
+              </span>
+            </div>
+            <h2 id="group-item-{{ my_item['id'] }}" style="margin-block-start: 0; margin-block-end: var(--space-1);">
+              <a href="{{ url_for('items.detail', item_id=my_item['id']) }}">{{ my_item['title'] }}</a>
+            </h2>
+            <p class="field-hint">
+              {{ my_item['category'] }} &middot; {{ my_item['location_zone'] }} &middot;
+              <span class="tabular">{{ my_item['event_at'] | wib }}</span>
+            </p>
+          </div>
+          {% if group.incoming_claims_count > 0 %}
+            <a class="btn btn-accent" href="{{ url_for('claims.list_claims') }}">
+              Tinjau {{ group.incoming_claims_count }} klaim masuk
+            </a>
+          {% endif %}
+        </div>
+
+        <hr class="section-divider">
+
+        {% if group.candidates %}
+          <ul class="match-list">
+            {% for cand in group.candidates %}
+              {% set citem = cand.item %}
+              <li class="match-row">
+                <div class="match-score-box {{ cand.tier_class }}">
+                  <span class="match-score-number tabular">{{ '%.0f'|format(cand.score) }}</span>
+                  <span class="match-score-label">Skor kemiripan</span>
+                  <span class="match-tier-text">{{ cand.tier_label }}</span>
+                </div>
+
+                <div class="match-body">
+                  <div class="badge-row" style="margin-block-end: var(--space-2);">
+                    <span class="badge {{ 'badge-lost' if citem['report_type'] == 'lost' else 'badge-found' }}">
+                      {{ report_type_labels.get(citem['report_type'], citem['report_type']) }}
+                    </span>
+                    <span class="field-hint">{{ citem['location_zone'] }} &middot; <span class="tabular">{{ citem['event_at'] | wib }}</span></span>
+                  </div>
+
+                  <h3 class="item-title" style="margin-block-start: 0;">
+                    <a href="{{ url_for('items.detail', item_id=citem['id']) }}">{{ citem['title'] }}</a>
+                  </h3>
+                  <p class="item-excerpt" style="margin-block-end: var(--space-3);">{{ citem['description_public'] }}</p>
+
+                  <ul class="reason-list" aria-label="Alasan kemiripan">
+                    {% for reason in cand.reasons %}
+                      <li>{{ reason }}</li>
+                    {% endfor %}
+                  </ul>
+                </div>
+
+                <div class="match-actions">
+                  {% if citem['report_type'] == 'found' %}
+                    {% if cand.existing_claim %}
+                      <a class="btn btn-secondary" href="{{ url_for('claims.detail_claim', claim_id=cand.existing_claim.id) }}">
+                        Lihat klaim ({{ cand.existing_claim.status }})
+                      </a>
+                    {% else %}
+                      <a class="btn btn-primary" href="{{ url_for('claims.create_claim_view', found_item_id=citem['id']) }}">
+                        Ajukan klaim
+                      </a>
+                    {% endif %}
+                  {% endif %}
+                  <a class="btn btn-secondary" href="{{ url_for('items.detail', item_id=citem['id']) }}">Lihat detail</a>
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="field-hint" style="margin: 0;">
+            Belum ada laporan pasangan dengan kemiripan &ge; 40 untuk barang ini. Coba cek kembali nanti atau telusuri
+            <a href="{{ url_for('items.list_items') }}">Daftar Barang</a>.
+          </p>
+        {% endif %}
+      </section>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}
