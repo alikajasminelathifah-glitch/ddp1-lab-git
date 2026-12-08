@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Detail Klaim #{{ claim.id }} — TemuBalik UI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div style="min-width: 0;">
+    <div class="badge-row" style="margin-block-end: var(--space-3);">
+      <span class="badge badge-claim-{{ claim.status|lower }}">{{ claim.status_label }}</span>
+      <span class="field-hint tabular">Klaim #{{ claim.id }} &middot; {{ claim.created_at_utc | wib }}</span>
+    </div>
+    <h1 class="detail-title">{{ item.title }}</h1>
+    <p class="page-subtitle">
+      Pengklaim: {{ claim.claimant_name }} &middot; Penemu: {{ claim.finder_name }}
+    </p>
+  </div>
+  <a class="btn btn-secondary" href="{{ url_for('claims.list_claims') }}">Kembali ke daftar klaim</a>
+</div>
+
+<div class="detail-layout">
+  <section class="panel" aria-labelledby="evidence-review-title">
+    <h2 id="evidence-review-title" style="margin-block-start: 0;">Bukti kepemilikan yang dikirim</h2>
+    <div class="private-section" style="margin-block-end: var(--space-5);">
+      <p class="user-text" style="margin: 0;">{{ claim.evidence }}</p>
+    </div>
+
+    {% if is_finder and finder_private_clue is not none %}
+      <h3>Catatan privat barang temuanmu (hanya terlihat olehmu)</h3>
+      <p class="field-hint" style="margin-block-end: var(--space-3);">
+        Bandingkan jawaban pengklaim di atas dengan catatan rahasia yang kamu simpan saat melapor.
+      </p>
+      <div class="private-section">
+        <dl class="detail-grid">
+          <div class="detail-field">
+            <dt>Ciri khusus rahasia</dt>
+            <dd class="user-text">{{ finder_private_clue.private_clue if finder_private_clue.private_clue else 'Tidak diisi.' }}</dd>
+          </div>
+          <div class="detail-field">
+            <dt>Detail lokasi spesifik</dt>
+            <dd class="user-text">{{ finder_private_clue.location_detail_private if finder_private_clue.location_detail_private else 'Tidak diisi.' }}</dd>
+          </div>
+        </dl>
+      </div>
+    {% endif %}
+
+    {% if is_finder and claim.status == 'PENDING' %}
+      <hr class="section-divider">
+      <h3 style="margin-block-start: 0;">Keputusan verifikasi</h3>
+      <p class="field-hint">
+        Menyetujui klaim ini akan otomatis menolak klaim pending lainnya untuk barang yang sama dan membuka tahap serah terima QR.
+      </p>
+      <div class="action-row">
+        <form method="post" action="{{ url_for('claims.review_claim_view', claim_id=claim.id) }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="decision" value="approve">
+          <button type="submit" class="btn btn-primary" data-loading-text="Menyetujui...">Setujui klaim</button>
+        </form>
+        <form method="post" action="{{ url_for('claims.review_claim_view', claim_id=claim.id) }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="decision" value="reject">
+          <button type="submit" class="btn btn-secondary" data-loading-text="Menolak...">Tolak klaim</button>
+        </form>
+      </div>
+    {% endif %}
+  </section>
+
+  <aside class="panel panel-warm" aria-labelledby="claim-next-step">
+    <h2 id="claim-next-step" style="margin-block-start: 0; font-size: var(--text-lg);">Status &amp; tindakan</h2>
+    {% if claim.status == 'APPROVED' %}
+      <p>
+        Klaim sudah disetujui! Lanjutkan ke halaman serah terima QR untuk bertemu di area kampus dan mencatat pengembalian barang secara aman.
+      </p>
+      <div class="action-row">
+        <a class="btn btn-primary" href="{{ url_for('handoffs.detail_handoff', claim_id=claim.id) }}">Buka serah terima QR</a>
+      </div>
+    {% elif claim.status == 'COMPLETED' %}
+      <p>Serah terima telah selesai dikonfirmasi oleh kedua pihak.</p>
+      <div class="action-row">
+        <a class="btn btn-secondary" href="{{ url_for('handoffs.detail_handoff', claim_id=claim.id) }}">Lihat riwayat serah terima</a>
+      </div>
+    {% elif claim.status == 'REJECTED' %}
+      <p>Klaim ini ditolak karena ciri kepemilikan belum sesuai.</p>
+      <div class="action-row">
+        <a class="btn btn-secondary" href="{{ url_for('matches.list_matches') }}">Cari kandidat lain</a>
+      </div>
+    {% elif is_claimant %}
+      <p>Klaimmu sedang menunggu tinjauan manual dari penemu. Kamu akan diberi tahu begitu ada keputusan.</p>
+    {% else %}
+      <p>Periksa bukti kepemilikan di samping sebelum memilih Setujui atau Tolak.</p>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

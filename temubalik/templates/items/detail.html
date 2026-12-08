@@ -92,24 +92,32 @@
     <h2 id="next-step-title" style="margin-block-start: 0; font-size: var(--text-lg);">Langkah berikutnya</h2>
     {% if is_reporter %}
       <p>
-        Laporanmu aktif di sistem. Periksa halaman kecocokan secara berkala untuk
-        melihat kandidat pasangan barang beserta alasannya.
+        Laporanmu tercatat di sistem. Periksa kandidat kecocokan atau klaim masuk
+        untuk melanjutkan proses verifikasi dan serah terima QR.
       </p>
       <div class="action-row">
         {% if endpoint_exists('matches.list_matches') %}
           <a class="btn btn-primary" href="{{ url_for('matches.list_matches') }}">Lihat kandidat kecocokan</a>
-        {% else %}
-          <a class="btn btn-secondary" href="{{ url_for('main.dashboard') }}">Kembali ke dashboard</a>
+        {% endif %}
+        {% if endpoint_exists('claims.list_claims') %}
+          <a class="btn btn-secondary" href="{{ url_for('claims.list_claims') }}">Daftar klaim</a>
         {% endif %}
       </div>
     {% elif item.report_type == 'found' %}
-      <p>
-        Merasa ini barangmu? Buat laporan barang hilang terlebih dahulu agar
-        sistem mencocokkan laporanmu dan membuka proses pengajuan klaim yang aman.
-      </p>
-      <div class="action-row">
-        <a class="btn btn-primary" href="{{ url_for('items.report_lost') }}">Buat laporan barang hilang</a>
-      </div>
+      {% if item.status in ('returned', 'resolved', 'closed') %}
+        <p>Barang temuan ini sudah dikembalikan ke pemiliknya.</p>
+      {% else %}
+        <p>
+          Merasa ini barangmu? Ajukan klaim dengan menuliskan ciri khusus yang hanya
+          kamu ketahui agar penemu bisa memverifikasi kepemilikanmu.
+        </p>
+        <div class="action-row">
+          {% if endpoint_exists('claims.create_claim_view') %}
+            <a class="btn btn-primary" href="{{ url_for('claims.create_claim_view', found_item_id=item.id) }}">Ajukan klaim barang ini</a>
+          {% endif %}
+          <a class="btn btn-secondary" href="{{ url_for('items.report_lost') }}">Buat laporan kehilangan</a>
+        </div>
+      {% endif %}
     {% else %}
       <p>
         Menemukan barang yang mirip dengan laporan ini? Buat laporan barang

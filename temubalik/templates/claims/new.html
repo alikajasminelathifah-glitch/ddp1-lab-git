@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Ajukan Klaim Kepemilikan — TemuBalik UI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Ajukan klaim kepemilikan</h1>
+    <p class="page-subtitle">
+      Tuliskan ciri khusus yang hanya diketahui pemilik asli. Bukti ini hanya ditampilkan ke penemu barang.
+    </p>
+  </div>
+  <a class="btn btn-secondary" href="{{ url_for('items.detail', item_id=item.id) }}">Kembali ke detail barang</a>
+</div>
+
+<div class="detail-layout">
+  <section class="panel" aria-labelledby="claim-form-title">
+    <h2 id="claim-form-title" style="margin-block-start: 0;">Bukti kepemilikan</h2>
+    <form class="form-stack" method="post" action="{{ url_for('claims.create_claim_view', found_item_id=item.id) }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="field">
+        <label class="field-label" for="evidence">Sebutkan ciri khusus barangmu</label>
+        <p class="field-hint" id="evidence-hint">
+          Minimal 10 karakter (maks. 2000 karakter). Contoh: warna stiker di dalam, isi kartu tanpa nomor sensitif, goresan di bagian tertentu, atau perkiraan titik jatuh.
+        </p>
+        <textarea
+          class="field-input field-textarea"
+          id="evidence"
+          name="evidence"
+          rows="5"
+          minlength="10"
+          maxlength="2000"
+          required
+          aria-invalid="{{ 'true' if error_message else 'false' }}"
+          aria-describedby="evidence-hint{% if error_message %} evidence-error{% endif %}"
+        >{{ evidence }}</textarea>
+        {% if error_message %}
+          <p class="field-error" id="evidence-error">{{ error_message }}</p>
+        {% endif %}
+      </div>
+
+      <div class="action-row">
+        <button type="submit" class="btn btn-primary" data-loading-text="Mengirim klaim...">Kirim klaim untuk ditinjau</button>
+        <a class="btn btn-secondary" href="{{ url_for('items.detail', item_id=item.id) }}">Batal</a>
+      </div>
+    </form>
+  </section>
+
+  <aside class="panel panel-warm" aria-labelledby="item-summary-title">
+    <h2 id="item-summary-title" style="margin-block-start: 0; font-size: var(--text-lg);">Ringkasan barang temuan</h2>
+    <dl class="detail-grid" style="grid-template-columns: 1fr;">
+      <div class="detail-field">
+        <dt>Nama barang</dt>
+        <dd>{{ item.title }}</dd>
+      </div>
+      <div class="detail-field">
+        <dt>Kategori &amp; warna</dt>
+        <dd>{{ item.category }} &middot; {{ item.color }}{% if item.brand %} ({{ item.brand }}){% endif %}</dd>
+      </div>
+      <div class="detail-field">
+        <dt>Area ditemukan</dt>
+        <dd>{{ item.location_zone }}</dd>
+      </div>
+      <div class="detail-field">
+        <dt>Waktu ditemukan</dt>
+        <dd class="tabular">{{ item.event_at | wib }}</dd>
+      </div>
+    </dl>
+  </aside>
+</div>
+{% endblock %}
