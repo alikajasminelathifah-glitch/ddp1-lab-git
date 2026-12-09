@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Statistik & Zona Rawan — TemuBalik UI{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Statistik &amp; Zona Rawan Kampus</h1>
+    <p class="page-subtitle">Ringkasan seluruh laporan yang tercatat di TemuBalik UI.</p>
+  </div>
+</div>
+<section class="stats-strip" aria-label="Ringkasan laporan kampus">
+  <div class="stat-item"><span class="stat-label">Total laporan</span><span class="stat-value">{{ stats.total_reports }}</span></div>
+  <div class="stat-item"><span class="stat-label">Laporan hilang</span><span class="stat-value">{{ stats.lost_total }}</span></div>
+  <div class="stat-item"><span class="stat-label">Laporan temuan</span><span class="stat-value">{{ stats.found_total }}</span></div>
+  <div class="stat-item"><span class="stat-label">Barang dikembalikan</span><span class="stat-value">{{ stats.returned_total }}</span></div>
+</section>
+<section class="panel" aria-labelledby="return-title">
+  <h2 id="return-title">Tingkat pengembalian</h2>
+  {% if stats.found_total %}
+    <p class="stat-value">{{ stats.return_rate }}%</p>
+    <progress value="{{ stats.return_rate }}" max="100" aria-label="Persentase pengembalian">{{ stats.return_rate }}%</progress>
+    <p>{{ stats.returned_total }} dari {{ stats.found_total }} laporan barang temuan telah dikembalikan.</p>
+  {% else %}
+    <p>Belum ada laporan barang temuan. Persentase pengembalian belum dapat dihitung.</p>
+  {% endif %}
+</section>
+<section class="panel" aria-labelledby="zones-title">
+  <h2 id="zones-title">Zona rawan kehilangan</h2>
+  <p>Diurutkan berdasarkan jumlah laporan kehilangan sepanjang waktu, bukan tingkat risiko per pengunjung.</p>
+  {% if stats.zones %}
+    <ol>
+    {% for row in stats.zones %}
+      <li>
+        <p><strong>{{ row.zone }}</strong> — {{ row.lost_count }} laporan</p>
+        <progress max="{{ stats.zones[0].lost_count }}" value="{{ row.lost_count }}" aria-label="Jumlah laporan kehilangan di {{ row.zone }}">{{ row.lost_count }}</progress>
+      </li>
+    {% endfor %}
+    </ol>
+  {% else %}
+    <p>Belum ada laporan kehilangan.</p>
+  {% endif %}
+</section>
+{% endblock %}

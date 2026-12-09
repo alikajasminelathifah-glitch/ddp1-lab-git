@@ -1,4 +1,11 @@
-"""Pencocokan laporan hilang dan temuan; tidak melakukan verifikasi kepemilikan."""
+"""Service rekomendasi kecocokan laporan hilang dan temuan.
+
+Layer ini hanya mengolah dictionary laporan; tidak mengakses Flask, database,
+atau template. Route bertugas mengambil data yang sah dari database dan
+meneruskan kandidat yang boleh dilihat pengguna. Skor adalah heuristik, bukan
+probabilitas kepemilikan; persetujuan klaim tetap dilakukan oleh penemu.
+"""
+
 import re
 import unicodedata
 from datetime import date
@@ -8,11 +15,13 @@ BOBOT = {"nama_barang": 45, "kategori": 20, "detail_barang": 15,
 
 
 def _normalisasi(teks):
+    """Samakan bentuk Unicode dan kapitalisasi serta pisahkan kata."""
     teks = unicodedata.normalize("NFKC", str(teks or "")).casefold()
     return " ".join(re.findall(r"[^\W_]+", teks))
 
 
 def _kemiripan(a, b):
+    """Hitung Jaccard similarity: irisan kata dibagi gabungan kata."""
     a, b = set(_normalisasi(a).split()), set(_normalisasi(b).split())
     if not a or not b:
         return 0.0
@@ -20,6 +29,7 @@ def _kemiripan(a, b):
 
 
 def _jenis(laporan):
+    """Petakan variasi label laporan ke hilang, temuan, atau None."""
     nilai = _normalisasi(laporan.get("jenis_laporan"))
     if nilai in {"hilang", "kehilangan", "barang hilang", "lost"}:
         return "hilang"
@@ -29,6 +39,7 @@ def _jenis(laporan):
 
 
 def _tanggal(a, b):
+    """Turunkan kemiripan tanggal secara linear hingga selisih tujuh hari."""
     try:
         beda = abs((date.fromisoformat(str(a)) - date.fromisoformat(str(b))).days)
     except (ValueError, TypeError):
@@ -37,7 +48,12 @@ def _tanggal(a, b):
 
 
 def hitung_skor(a, b):
-    """Skor heuristik 0–100, bukan probabilitas kepemilikan."""
+    """Hitung skor heuristik 0–100 untuk dua dictionary laporan.
+
+    Pasangan sejenis, laporan sendiri, dan laporan selesai diberi skor nol.
+    Field teks menggunakan Jaccard, kategori menggunakan kesamaan label,
+    dan tanggal menggunakan selisih hari. Field kosong tidak menambah skor.
+    """
     ja, jb = _jenis(a), _jenis(b)
     if ja is None or jb is None or ja == jb:
         return 0.0
@@ -50,6 +66,7 @@ def hitung_skor(a, b):
             "sudah ditemukan", "selesai", "diserahkan", "completed", "resolved", "closed"
         }:
             return 0.0
+    # Bobot setiap atribut berjumlah 100; skor akhir dibulatkan dua desimal.
     skor = 0.0
     for kolom, bobot in BOBOT.items():
         x, y = a.get(kolom), b.get(kolom)
@@ -63,7 +80,12 @@ def hitung_skor(a, b):
 
 
 def cari_kecocokan(laporan, daftar_laporan, min_score=40):
-    """Mengembalikan ID kandidat dan skor, tanpa membocorkan isi laporan privat."""
+    """Urutkan kandidat yang mencapai min_score, dari skor terbesar.
+
+    Hanya ID dan skor dikembalikan, bukan isi field privat. Route tetap
+    bertanggung jawab atas kontrol akses data dan tampilan hasil matching.
+    Raise ValueError jika min_score berada di luar rentang (0, 100].
+    """
     if not 0 < min_score <= 100:
         raise ValueError("min_score harus lebih dari 0 dan maksimal 100")
     hasil = []
