@@ -1,42 +1,101 @@
 {% extends "base.html" %}
 {% block title %}Statistik & Zona Rawan — TemuBalik UI{% endblock %}
+
 {% block content %}
-<div class="page-header">
+<div class="stats-banner">
   <div>
+    <div class="live-pill" style="margin-block-end:0.75rem;">
+      <span class="live-ping" aria-hidden="true"></span>
+      <span>Analitik Agregat Kampus UI Depok</span>
+    </div>
     <h1>Statistik &amp; Zona Rawan Kampus</h1>
-    <p class="page-subtitle">Ringkasan seluruh laporan yang tercatat di TemuBalik UI.</p>
+    <p class="page-subtitle">Ringkasan seluruh laporan tercatat tanpa menampilkan data atau ciri pribadi pelapor.</p>
   </div>
+  {% if endpoint_exists('items.list_items') %}
+    <div class="action-row" style="margin-block-start:0;">
+      <a class="btn btn-accent" href="{{ url_for('items.list_items') }}">Jelajahi daftar barang</a>
+    </div>
+  {% endif %}
 </div>
+
 <section class="stats-strip" aria-label="Ringkasan laporan kampus">
-  <div class="stat-item"><span class="stat-label">Total laporan</span><span class="stat-value">{{ stats.total_reports }}</span></div>
-  <div class="stat-item"><span class="stat-label">Laporan hilang</span><span class="stat-value">{{ stats.lost_total }}</span></div>
-  <div class="stat-item"><span class="stat-label">Laporan temuan</span><span class="stat-value">{{ stats.found_total }}</span></div>
-  <div class="stat-item"><span class="stat-label">Barang dikembalikan</span><span class="stat-value">{{ stats.returned_total }}</span></div>
+  <div class="stat-item">
+    <span class="stat-label">Total laporan</span>
+    <span class="stat-value">{{ stats.total_reports }}</span>
+  </div>
+  <div class="stat-item stat-item-lost">
+    <span class="stat-label">Laporan hilang</span>
+    <span class="stat-value">{{ stats.lost_total }}</span>
+  </div>
+  <div class="stat-item stat-item-found">
+    <span class="stat-label">Laporan temuan</span>
+    <span class="stat-value">{{ stats.found_total }}</span>
+  </div>
+  <div class="stat-item stat-item-returned">
+    <span class="stat-label">Barang dikembalikan</span>
+    <span class="stat-value">{{ stats.returned_total }}</span>
+  </div>
 </section>
-<section class="panel" aria-labelledby="return-title">
-  <h2 id="return-title">Tingkat pengembalian</h2>
-  {% if stats.found_total %}
-    <p class="stat-value">{{ stats.return_rate }}%</p>
-    <progress value="{{ stats.return_rate }}" max="100" aria-label="Persentase pengembalian">{{ stats.return_rate }}%</progress>
-    <p>{{ stats.returned_total }} dari {{ stats.found_total }} laporan barang temuan telah dikembalikan.</p>
-  {% else %}
-    <p>Belum ada laporan barang temuan. Persentase pengembalian belum dapat dihitung.</p>
-  {% endif %}
-</section>
-<section class="panel" aria-labelledby="zones-title">
-  <h2 id="zones-title">Zona rawan kehilangan</h2>
-  <p>Diurutkan berdasarkan jumlah laporan kehilangan sepanjang waktu, bukan tingkat risiko per pengunjung.</p>
-  {% if stats.zones %}
-    <ol>
-    {% for row in stats.zones %}
-      <li>
-        <p><strong>{{ row.zone }}</strong> — {{ row.lost_count }} laporan</p>
-        <progress max="{{ stats.zones[0].lost_count }}" value="{{ row.lost_count }}" aria-label="Jumlah laporan kehilangan di {{ row.zone }}">{{ row.lost_count }}</progress>
-      </li>
-    {% endfor %}
-    </ol>
-  {% else %}
-    <p>Belum ada laporan kehilangan.</p>
-  {% endif %}
-</section>
+
+<div class="stats-grid-2">
+  <section class="panel" aria-labelledby="return-title" data-reveal>
+    <h2 id="return-title" style="margin-block-start:0;">Tingkat pengembalian</h2>
+    {% if stats.found_total %}
+      {% set circumference = 282.74 %}
+      {% set offset = circumference * (1 - (stats.return_rate / 100.0)) %}
+      <div class="return-rate-card">
+        <div class="radial-ring" aria-hidden="true">
+          <svg viewBox="0 0 100 100">
+            <circle class="radial-track" cx="50" cy="50" r="45"></circle>
+            <circle
+              class="radial-fill"
+              cx="50"
+              cy="50"
+              r="45"
+              stroke-dasharray="{{ '%.2f'|format(circumference) }}"
+              stroke-dashoffset="{{ '%.2f'|format(offset) }}"
+            ></circle>
+          </svg>
+          <span class="radial-center">{{ stats.return_rate }}%</span>
+        </div>
+        <div>
+          <p class="stat-value" style="margin-block-end:var(--space-1);">{{ stats.return_rate }}%</p>
+          <p style="margin-block-end:0; color:var(--color-text-secondary);">
+            <strong>{{ stats.returned_total }}</strong> dari <strong>{{ stats.found_total }}</strong> laporan barang temuan telah dikembalikan.
+          </p>
+        </div>
+      </div>
+      <progress value="{{ stats.return_rate }}" max="100" aria-label="Persentase pengembalian">{{ stats.return_rate }}%</progress>
+    {% else %}
+      <p style="margin-block-end:0; color:var(--color-text-secondary);">
+        Belum ada laporan barang temuan. Persentase pengembalian belum dapat dihitung.
+      </p>
+    {% endif %}
+  </section>
+
+  <section class="panel" aria-labelledby="zones-title" data-reveal>
+    <h2 id="zones-title" style="margin-block-start:0;">Zona rawan kehilangan</h2>
+    <p style="color:var(--color-text-secondary);">
+      Diurutkan berdasarkan jumlah laporan kehilangan sepanjang waktu, bukan tingkat risiko per pengunjung.
+    </p>
+    {% if stats.zones %}
+      <ol class="zone-list">
+        {% for row in stats.zones %}
+          <li class="zone-row">
+            <p class="zone-row-head">
+              <span class="zone-rank-wrap">
+                <span class="zone-rank">#{{ loop.index }}</span>
+                <strong>{{ row.zone }}</strong>
+              </span>
+              <span class="badge tabular">{{ row.lost_count }} laporan</span>
+            </p>
+            <progress max="{{ stats.zones[0].lost_count }}" value="{{ row.lost_count }}" aria-label="Jumlah laporan kehilangan di {{ row.zone }}">{{ row.lost_count }}</progress>
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p style="margin-block-end:0; color:var(--color-text-secondary);">Belum ada laporan kehilangan.</p>
+    {% endif %}
+  </section>
+</div>
 {% endblock %}
