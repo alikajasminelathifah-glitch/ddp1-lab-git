@@ -8,7 +8,7 @@ from flask import Flask, render_template
 from flask_wtf.csrf import CSRFProtect
 
 from config import Config
-from temubalik import auth, claims, db, handoffs, items, main, matches
+from temubalik import auth, claims, db, handoffs, items, main, matches, stats
 from temubalik.timeutils import utc_str_to_wib_display
 
 csrf = CSRFProtect()
@@ -50,6 +50,7 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
     app.register_blueprint(matches.bp)
     app.register_blueprint(claims.bp)
     app.register_blueprint(handoffs.bp)
+    app.register_blueprint(stats.bp)
 
     # Halaman error berbahasa Indonesia dengan jalan keluar jelas
     @app.errorhandler(403)
