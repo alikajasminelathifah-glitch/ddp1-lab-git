@@ -1,4 +1,12 @@
-"""Alur klaim. Identitas dan kepemilikan laporan harus berasal dari backend tepercaya."""
+"""Service pengajuan dan verifikasi klaim kepemilikan.
+
+Route Flask bertanggung jawab atas autentikasi, ID aktor dari sesi,
+keberadaan laporan temuan, serta identitas penemunya. Service menerima
+koneksi SQLite dan mengelola transaksi bisnis tanpa bergantung pada HTTP.
+Status klaim: PENDING -> APPROVED atau REJECTED. Handover mengubah klaim
+APPROVED menjadi COMPLETED setelah kedua pihak mengonfirmasi.
+"""
+
 import sqlite3
 import time
 from contextlib import contextmanager
@@ -10,7 +18,12 @@ class ServiceError(ValueError):
 
 @contextmanager
 def transaksi(conn):
-    """Transaksi mandiri SQLite, mengunci writer untuk mencegah perlombaan klaim."""
+    """Kelola transaksi SQLite mandiri dengan commit atau rollback.
+
+    BEGIN IMMEDIATE memperoleh write lock sebelum pembacaan status agar
+    validasi dan perubahan data tidak disela oleh writer lain. Pemanggil
+    harus memberikan koneksi tanpa transaksi aktif.
+    """
     if conn.in_transaction:
         raise ServiceError("Service memerlukan koneksi tanpa transaksi aktif")
     conn.execute("BEGIN IMMEDIATE")
@@ -23,7 +36,13 @@ def transaksi(conn):
 
 
 def init_schema(conn):
-    """Jalankan sekali saat setup; tidak mengubah tabel laporan utama."""
+    """Siapkan tabel klaim, handover, dan indeks unik secara idempoten.
+
+    Tabel service bersifat terpisah dari tabel laporan utama. Indeks parsial
+    mencegah klaim aktif ganda dan lebih dari satu klaim pemenang per laporan.
+    Validitas referensi laporan/pengguna harus diperiksa oleh backend karena
+    tabel ini belum memiliki foreign key ke tabel laporan/pengguna utama.
+    """
     if conn.in_transaction:
         raise ServiceError("Setup memerlukan koneksi tanpa transaksi aktif")
     conn.execute("PRAGMA foreign_keys = ON")
@@ -56,6 +75,7 @@ def init_schema(conn):
 
 
 def _klaim(conn, claim_id):
+    """Ambil klaim sebagai dictionary atau raise ServiceError jika tidak ada."""
     cursor = conn.execute("SELECT * FROM service_claims WHERE id = ?", (claim_id,))
     row = cursor.fetchone()
     if row is None:
@@ -64,11 +84,18 @@ def _klaim(conn, claim_id):
 
 
 def _id_valid(value):
+    """Terima integer positif; bool tidak dianggap sebagai ID."""
     return type(value) is int and value > 0
 
 
 def buat_klaim(conn, found_report_id, claimant_id, finder_id, bukti):
-    """finder_id dan found_report_id wajib diverifikasi dari tabel laporan oleh route."""
+    """Buat klaim PENDING dan kembalikan ID klaim baru.
+
+    Bukti wajib berupa teks 10–2000 karakter setelah spasi tepi dibuang.
+    Route wajib memvalidasi found_report_id dan finder_id dari tabel laporan,
+    serta mengambil claimant_id dari sesi, bukan dari input bebas pengguna.
+    Raise ServiceError jika validasi atau aturan bisnis tidak terpenuhi.
+    """
     if not all(_id_valid(x) for x in (found_report_id, claimant_id, finder_id)):
         raise ServiceError("ID tidak valid")
     if claimant_id == finder_id:
@@ -93,6 +120,7 @@ def buat_klaim(conn, found_report_id, claimant_id, finder_id, bukti):
 
 
 def lihat_klaim(conn, claim_id, actor_id):
+    """Kembalikan klaim beserta bukti hanya untuk penemu atau pengklaim."""
     klaim = _klaim(conn, claim_id)
     if actor_id not in (klaim["finder_id"], klaim["claimant_id"]):
         raise ServiceError("Tidak berhak melihat klaim")
@@ -100,7 +128,13 @@ def lihat_klaim(conn, claim_id, actor_id):
 
 
 def verifikasi_klaim(conn, claim_id, finder_id, setujui):
-    """Penemu menilai bukti secara manual. Matching tidak otomatis menyetujui klaim."""
+    """Terima keputusan boolean dari penemu untuk klaim PENDING.
+
+    Persetujuan menolak seluruh klaim PENDING lain pada laporan yang sama
+    dalam satu transaksi. Penolakan hanya mengubah klaim yang sedang dinilai.
+    Hasil matching tidak pernah digunakan sebagai persetujuan otomatis.
+    Kembalikan status baru atau raise ServiceError jika transisi tidak sah.
+    """
     if type(setujui) is not bool:
         raise ServiceError("Keputusan harus boolean")
     with transaksi(conn):
@@ -114,6 +148,7 @@ def verifikasi_klaim(conn, claim_id, finder_id, setujui):
             conn.execute("UPDATE service_claims SET status = ? WHERE id = ?", (status, claim_id))
         except sqlite3.IntegrityError as exc:
             raise ServiceError("Barang sudah memiliki klaim yang disetujui") from exc
+        # Cegah beberapa penerima untuk satu barang dalam transaksi yang sama.
         if setujui:
             conn.execute("""UPDATE service_claims SET status = 'REJECTED'
                 WHERE found_report_id = ? AND id <> ? AND status = 'PENDING'""",

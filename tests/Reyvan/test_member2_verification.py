@@ -1,5 +1,11 @@
 import pytest
-from temubalik.services.verification import ServiceError, buat_klaim, lihat_klaim, verifikasi_klaim
+
+from temubalik.services.verification import (
+    ServiceError,
+    buat_klaim,
+    lihat_klaim,
+    verifikasi_klaim,
+)
 
 BUKTI = "Ada goresan di bagian bawah"
 
