@@ -31,7 +31,12 @@ from temubalik.constants import (
 )
 from temubalik.db import get_db, transaction
 from temubalik.exceptions import ValidationError
-from temubalik.timeutils import utc_now_str, wib_input_to_utc_str
+from temubalik.services.discord_webhook import notify_discord_new_item
+from temubalik.timeutils import (
+    utc_now_str,
+    utc_str_to_wib_display,
+    wib_input_to_utc_str,
+)
 
 bp = Blueprint("items", __name__)
 
@@ -208,6 +213,18 @@ def _handle_report(report_type: str) -> str | Response:
                 )
 
             match_count = _trigger_matching_if_available(conn, item_id)
+            notify_discord_new_item(
+                item_id=item_id,
+                report_type=report_type,
+                title=str(cleaned["title"] or ""),
+                category=str(cleaned["category"] or ""),
+                color=str(cleaned["color"] or ""),
+                brand=cleaned["brand"],
+                location_zone=str(cleaned["location_zone"] or ""),
+                description_public=str(cleaned["description_public"] or ""),
+                event_at_wib=utc_str_to_wib_display(cleaned["event_at"]),
+                match_count=match_count,
+            )
             label = "kehilangan" if report_type == "lost" else "penemuan"
             if match_count > 0:
                 flash(

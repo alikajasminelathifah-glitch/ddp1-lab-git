@@ -33,6 +33,7 @@ from temubalik.services.handover import (
     konfirmasi_penemu,
     konfirmasi_penerima,
 )
+from temubalik.services.discord_webhook import notify_discord_handover_completed
 from temubalik.services.verification import ServiceError, lihat_klaim
 from temubalik.timeutils import utc_now_str
 
@@ -292,6 +293,18 @@ def confirm_finder_view(claim_id: int) -> Response:
         message="Kedua pihak telah mengonfirmasi. Status barang kini tercatat sudah dikembalikan.",
         target_url=url_for("handoffs.detail_handoff", claim_id=claim_id),
     )
+
+    item_pub = conn.execute(
+        "SELECT id, title, category, location_zone FROM items WHERE id = ?",
+        (int(claim["found_report_id"]),),
+    ).fetchone()
+    if item_pub is not None:
+        notify_discord_handover_completed(
+            item_id=int(item_pub["id"]),
+            title=str(item_pub["title"]),
+            category=str(item_pub["category"]),
+            location_zone=str(item_pub["location_zone"]),
+        )
 
     flash(
         "Serah terima selesai! Status barang kini resmi tercatat sudah dikembalikan.",

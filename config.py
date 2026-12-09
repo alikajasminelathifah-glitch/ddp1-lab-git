@@ -29,9 +29,13 @@ class Config:
     INSTANCE_DIR: Path = BASE_DIR / "instance"
     DATABASE: str = str(INSTANCE_DIR / "temubalik.db")
 
-    # BASE_URL dipakai untuk membentuk URL di dalam QR agar mengarah ke alamat
-    # publik HTTPS saat deploy, bukan localhost.
+    # BASE_URL dipakai untuk membentuk URL di dalam QR dan tautan embed Discord
+    # agar mengarah ke alamat publik HTTPS saat deploy, bukan localhost.
     BASE_URL: str = os.environ.get("BASE_URL", "http://127.0.0.1:5000").rstrip("/")
+
+    # Integrasi opsional Discord Webhook (kosong = nonaktif, fail-safe timeout singkat)
+    DISCORD_WEBHOOK_URL: str = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
+    DISCORD_WEBHOOK_TIMEOUT: float = 3.0
 
     # Keamanan sesi & CSRF
     WTF_CSRF_ENABLED: bool = True
