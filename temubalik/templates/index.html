@@ -2,49 +2,363 @@
 {% block title %}TemuBalik UI — Kembalikan Barang Kampus dengan Aman{% endblock %}
 
 {% block content %}
-<section class="hero" aria-labelledby="hero-title">
-  <div>
-    <h1 id="hero-title">Barang hilang di kampus, kembali ke pemilik yang tepat.</h1>
-    <p class="hero-lead">
-      TemuBalik UI mencocokkan laporan kehilangan dan penemuan secara otomatis,
-      memverifikasi ciri rahasia barang, lalu mencatat serah terima langsung
-      lewat QR sementara dan konfirmasi kedua pihak.
-    </p>
+<section class="hero-stage" aria-labelledby="hero-title">
+  <!-- Animated Aurora Orbs & Architectural Grid -->
+  <div class="hero-aurora" aria-hidden="true">
+    <span class="aurora-orb aurora-orb-gold"></span>
+    <span class="aurora-orb aurora-orb-cobalt"></span>
+    <span class="aurora-orb aurora-orb-cyan"></span>
+  </div>
+  <div class="hero-grid-mask" aria-hidden="true"></div>
 
-    <div class="action-row">
-      {% if endpoint_exists('items.report_lost') %}
-        <a class="btn btn-primary" href="{{ url_for('items.report_lost') }}">
-          Laporkan barang hilang
-        </a>
-        <a class="btn btn-accent" href="{{ url_for('items.report_found') }}">
-          Laporkan barang temuan
-        </a>
-      {% elif current_user.is_authenticated %}
-        <a class="btn btn-primary" href="{{ url_for('main.dashboard') }}">
-          Buka dashboard
-        </a>
-      {% else %}
-        <a class="btn btn-primary" href="{{ url_for('auth.register') }}">
-          Mulai lapor sekarang
-        </a>
-        <a class="btn btn-secondary" href="{{ url_for('auth.login') }}">
-          Masuk ke akun
-        </a>
-      {% endif %}
+  <div class="hero-stage-grid">
+    <div>
+      <div class="live-pill">
+        <span class="live-ping" aria-hidden="true"></span>
+        <span>Kampus UI Depok &middot; Smart Matching &amp; QR 3 Menit</span>
+      </div>
+
+      <h1 id="hero-title" class="hero-headline">
+        Barang hilang di kampus, kembali <span class="hero-gradient-word">aman &amp; terverifikasi.</span>
+      </h1>
+
+      <p class="hero-subcopy">
+        TemuBalik UI mencocokkan laporan hilang dan temuan lintas 22 zona kampus secara otomatis,
+        mengunci ciri rahasia barang agar bebas klaim palsu, lalu menuntaskan serah terima dengan
+        kode QR sementara dan konfirmasi kedua pihak.
+      </p>
+
+      <div class="action-row">
+        {% if endpoint_exists('items.report_lost') %}
+          <a class="btn btn-accent" href="{{ url_for('items.report_lost') }}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <span>Laporkan barang hilang</span>
+          </a>
+          <a class="btn btn-glass-dark" href="{{ url_for('items.report_found') }}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+            <span>Laporkan barang temuan</span>
+          </a>
+        {% elif current_user.is_authenticated %}
+          <a class="btn btn-accent" href="{{ url_for('main.dashboard') }}">Buka dashboard</a>
+        {% else %}
+          <a class="btn btn-accent" href="{{ url_for('auth.register') }}">Mulai lapor sekarang</a>
+          <a class="btn btn-glass-dark" href="{{ url_for('auth.login') }}">Masuk ke akun</a>
+        {% endif %}
+      </div>
+
+      <div class="hero-trust-strip" aria-label="Keunggulan arsitektur sistem">
+        <div>
+          <span class="trust-stat-num">22 Zona</span>
+          <span class="trust-stat-lbl">Graf kedekatan UI Depok</span>
+        </div>
+        <div>
+          <span class="trust-stat-num">SHA-256</span>
+          <span class="trust-stat-lbl">QR sekali pakai (180 dtk)</span>
+        </div>
+        <div>
+          <span class="trust-stat-num">HTTP 403</span>
+          <span class="trust-stat-lbl">Blokir akses klaim pihak ke-3</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive 3D Tilt Live Showcase -->
+    <div class="showcase-wrap">
+      <div class="float-badge float-badge-top" aria-hidden="true">
+        <span style="width:8px;height:8px;border-radius:999px;background:#34d399;display:inline-block;"></span>
+        <span>Live Match Engine &middot; NFKC</span>
+      </div>
+      <div class="float-badge float-badge-bottom" aria-hidden="true">
+        <span style="width:8px;height:8px;border-radius:999px;background:#facc15;display:inline-block;"></span>
+        <span>Dual Confirmation Atomik</span>
+      </div>
+
+      <aside id="hero-tilt-card" class="showcase-card" aria-label="Demo interaktif TemuBalik UI">
+        <div class="showcase-bar">
+          <div class="window-dots" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <span class="showcase-url">temubalik-ui / live-simulator</span>
+        </div>
+
+        <div class="showcase-tabs" role="tablist" aria-label="Simulasi fitur utama">
+          <button type="button" class="sim-tab is-active" role="tab" aria-selected="true">
+            1. Smart Match
+          </button>
+          <button type="button" class="sim-tab" role="tab" aria-selected="false">
+            2. Blind Check
+          </button>
+          <button type="button" class="sim-tab" role="tab" aria-selected="false">
+            3. QR Laser
+          </button>
+        </div>
+
+        <div class="showcase-body">
+          <!-- Tab 1: Interactive Smart Match Presets -->
+          <div class="sim-panel" role="tabpanel">
+            <div class="preset-row" aria-label="Pilih contoh barang">
+              <button type="button" class="preset-btn is-active" data-preset="dompet">Dompet Eiger</button>
+              <button type="button" class="preset-btn" data-preset="airpods">AirPods Pro</button>
+              <button type="button" class="preset-btn" data-preset="kunci">Kunci Motor</button>
+            </div>
+
+            <div class="sim-match-top">
+              <div style="min-width:0;">
+                <p id="sim-match-title" class="sim-item-title">Dompet Kulit Hitam Eiger</p>
+                <p id="sim-match-route" class="sim-item-route">Fasilkom &harr; Perpustakaan UI &middot; 2 jam lalu</p>
+              </div>
+              <div class="sim-score-badge">
+                <strong id="sim-match-score">92</strong><span>/100</span>
+              </div>
+            </div>
+
+            <div class="sim-bars">
+              <div class="sim-bar-row">
+                <span>Nama (45%)</span>
+                <div class="sim-bar-track"><div class="sim-bar-fill" data-sim-bar style="width:96%;"></div></div>
+                <strong class="tabular" data-sim-val>43.2</strong>
+              </div>
+              <div class="sim-bar-row">
+                <span>Kategori (20%)</span>
+                <div class="sim-bar-track"><div class="sim-bar-fill" data-sim-bar style="width:100%;"></div></div>
+                <strong class="tabular" data-sim-val>20.0</strong>
+              </div>
+              <div class="sim-bar-row">
+                <span>Lokasi (15%)</span>
+                <div class="sim-bar-track"><div class="sim-bar-fill" data-sim-bar style="width:85%;"></div></div>
+                <strong class="tabular" data-sim-val>12.8</strong>
+              </div>
+              <div class="sim-bar-row">
+                <span>Detail (15%)</span>
+                <div class="sim-bar-track"><div class="sim-bar-fill" data-sim-bar style="width:80%;"></div></div>
+                <strong class="tabular" data-sim-val>12.0</strong>
+              </div>
+              <div class="sim-bar-row">
+                <span>Waktu (5%)</span>
+                <div class="sim-bar-track"><div class="sim-bar-fill" data-sim-bar style="width:90%;"></div></div>
+                <strong class="tabular" data-sim-val>4.5</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Blind Verification -->
+          <div class="sim-panel" role="tabpanel" hidden>
+            <p class="sim-item-title" style="margin-block-end:0.35rem;">Proteksi Ciri Rahasia (Blind Verification)</p>
+            <p class="sim-item-route" style="margin:0;">
+              Ciri khusus tidak pernah dikirim ke tampilan publik. Pengklaim harus menjawab mandiri agar penemu yakin menyerahkan barang.
+            </p>
+            <div class="shield-box">
+              <p id="sim-blind-result" style="margin:0; font-size:0.84rem; color:#f8fafc;">
+                Tampilan publik: <span class="secret-mask">&#128274; TERKUNCI &middot; HANYA PENEMU</span>
+              </p>
+            </div>
+            <button type="button" id="sim-blind-toggle" class="btn btn-accent btn-sm">
+              Uji perbandingan ciri penemu
+            </button>
+          </div>
+
+          <!-- Tab 3: Animated QR Laser & Dual Confirmation -->
+          <div class="sim-panel" role="tabpanel" hidden>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem;">
+              <p class="sim-item-title">Serah Terima QR Sementara</p>
+              <span id="sim-qr-countdown" class="qr-countdown-chip">TTL 02:59</span>
+            </div>
+
+            <div class="qr-live-preview">
+              <div class="qr-scanner-frame" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="100%" height="100%">
+                  <rect x="3" y="3" width="6" height="6" rx="1"/>
+                  <rect x="15" y="3" width="6" height="6" rx="1"/>
+                  <rect x="3" y="15" width="6" height="6" rx="1"/>
+                  <path d="M15 15h2v2h-2zM19 15h2v6h-6v-2M12 6v4M12 14v2M6 12h4"/>
+                </svg>
+                <span class="qr-laser-line"></span>
+              </div>
+              <div style="min-width:0;">
+                <strong style="display:block; font-size:0.88rem; color:#ffffff;">Token SHA-256 Sekali Pakai</strong>
+                <span style="display:block; font-size:0.78rem; color:oklch(0.76 0.02 255); margin-top:0.2rem;">
+                  Pindai lewat kamera HP atau salin 1-klik. Langsung hangus begitu terpakai.
+                </span>
+              </div>
+            </div>
+
+            <div class="dual-pill-row">
+              <button type="button" id="sim-pill-owner" class="sim-toggle-pill" aria-pressed="false">
+                1. Pemilik pindai QR
+              </button>
+              <button type="button" id="sim-pill-finder" class="sim-toggle-pill" aria-pressed="false">
+                2. Penemu serahkan barang
+              </button>
+            </div>
+            <p id="sim-qr-status" style="margin:0.65rem 0 0 0; font-size:0.78rem; font-weight:600; color:oklch(0.76 0.02 255);">
+              Klik kedua tombol di atas untuk menguji transaksi ganda.
+            </p>
+          </div>
+        </div>
+      </aside>
     </div>
   </div>
+</section>
 
-  <aside class="story-box" aria-labelledby="story-title">
-    <h2 id="story-title">Contoh alur: dompet Andi kembali dalam satu pertemuan</h2>
-    <p>
-      Andi kehilangan dompet kulit hitam di sekitar Fasilkom. Di hari yang sama,
-      Budi menemukannya dekat Perpustakaan UI.
-    </p>
-    <ol class="story-steps">
-      <li>Sistem menemukan kecocokan kategori, warna, area berdekatan, dan waktu.</li>
-      <li>Andi menjawab ciri rahasia di dalam dompet; Budi menyetujui klaim.</li>
-      <li>Saat bertemu, Budi menerbitkan QR 3 menit, Andi memindainya, lalu keduanya mengonfirmasi serah terima.</li>
-    </ol>
-  </aside>
+<!-- Infinite Smooth UI Depok Campus Marquee -->
+{% set marquee_zones = [
+  'Fasilkom', 'Perpustakaan UI', 'Balairung', 'Rektorat', 'Masjid UI',
+  'RIK', 'FMIPA', 'FT', 'FEB', 'FH', 'FIB', 'FISIP', 'FPsi', 'Vokasi',
+  'Stasiun UI', 'Stasiun Pondok Cina', 'Kukusan Teknik (Kutek)', 'Asrama UI'
+] %}
+<div class="campus-marquee" aria-label="Jangkauan zona kampus UI Depok">
+  <div class="marquee-track">
+    {% for _pass in [1, 2] %}
+      {% for z in marquee_zones %}
+        {% if endpoint_exists('items.list_items') %}
+          <a class="marquee-chip" href="{{ url_for('items.list_items', location_zone=z) }}">{{ z }}</a>
+        {% else %}
+          <span class="marquee-chip">{{ z }}</span>
+        {% endif %}
+      {% endfor %}
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Apple-Style Bento Grid + Interactive UI Depok Node Network -->
+<section class="bento-section" aria-labelledby="bento-title" data-reveal>
+  <span class="section-eyebrow">Eksplorasi Ekosistem Kampus</span>
+  <h2 id="bento-title" class="section-heading">Dirancang khusus untuk ritme kampus UI Depok</h2>
+  <p style="color:var(--color-text-secondary); margin:0;">
+    Klik titik gedung di peta interaktif di bawah untuk melihat bagaimana graf kedekatan area kampus memperluas pencocokan otomatis.
+  </p>
+
+  <div class="bento-grid">
+    <!-- Bento Tile 1 (Wide 8 cols): Interactive SVG Campus Node Map -->
+    <article class="bento-card bento-card-dark bento-span-8">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem;">
+        <div>
+          <h3 style="margin:0;">Peta Graf Kedekatan Area UI Depok</h3>
+          <p style="margin:0.2rem 0 0 0; font-size:0.86rem;">Klik salah satu node gedung untuk menyalakan jalur pencocokan bertetangga.</p>
+        </div>
+        <span class="qr-countdown-chip">Interaktif &middot; Klik Node</span>
+      </div>
+
+      <div class="campus-graph-box">
+        <svg id="ui-campus-svg" class="campus-svg-map" viewBox="0 0 680 270" role="img" aria-label="Graf interaktif kedekatan zona kampus UI Depok">
+          <!-- Connecting Edges (matching constants.NEARBY_ZONES) -->
+          <line class="map-edge" data-from="RIK" data-to="FMIPA" x1="175" y1="48" x2="310" y2="42"/>
+          <line class="map-edge" data-from="FMIPA" data-to="Vokasi" x1="310" y1="42" x2="465" y2="42"/>
+          <line class="map-edge" data-from="RIK" data-to="Fasilkom" x1="175" y1="48" x2="155" y2="122"/>
+          <line class="map-edge" data-from="FMIPA" data-to="FT" x1="310" y1="42" x2="435" y2="108"/>
+          <line class="map-edge" data-from="Fasilkom" data-to="Perpustakaan UI" x1="155" y1="122" x2="285" y2="142"/>
+          <line class="map-edge" data-from="Fasilkom" data-to="Balairung" x1="155" y1="122" x2="320" y2="96"/>
+          <line class="map-edge" data-from="Fasilkom" data-to="FIB" x1="155" y1="122" x2="130" y2="210"/>
+          <line class="map-edge" data-from="Balairung" data-to="Perpustakaan UI" x1="320" y1="96" x2="285" y2="142"/>
+          <line class="map-edge" data-from="Balairung" data-to="Rektorat" x1="320" y1="96" x2="435" y2="155"/>
+          <line class="map-edge" data-from="Balairung" data-to="FT" x1="320" y1="96" x2="435" y2="108"/>
+          <line class="map-edge" data-from="Balairung" data-to="Masjid UI" x1="320" y1="96" x2="535" y2="132"/>
+          <line class="map-edge" data-from="Perpustakaan UI" data-to="Rektorat" x1="285" y1="142" x2="435" y2="155"/>
+          <line class="map-edge" data-from="Perpustakaan UI" data-to="Masjid UI" x1="285" y1="142" x2="535" y2="132"/>
+          <line class="map-edge" data-from="Perpustakaan UI" data-to="FIB" x1="285" y1="142" x2="130" y2="210"/>
+          <line class="map-edge" data-from="Perpustakaan UI" data-to="FISIP" x1="285" y1="142" x2="255" y2="220"/>
+          <line class="map-edge" data-from="Rektorat" data-to="FT" x1="435" y1="155" x2="435" y2="108"/>
+          <line class="map-edge" data-from="Rektorat" data-to="Masjid UI" x1="435" y1="155" x2="535" y2="132"/>
+          <line class="map-edge" data-from="Masjid UI" data-to="Stasiun UI" x1="535" y1="132" x2="625" y2="96"/>
+          <line class="map-edge" data-from="FIB" data-to="FISIP" x1="130" y1="210" x2="255" y2="220"/>
+          <line class="map-edge" data-from="FIB" data-to="FEB" x1="130" y1="210" x2="390" y2="225"/>
+          <line class="map-edge" data-from="FISIP" data-to="FEB" x1="255" y1="220" x2="390" y2="225"/>
+          <line class="map-edge" data-from="FISIP" data-to="Stasiun Pondok Cina" x1="255" y1="220" x2="565" y2="225"/>
+          <line class="map-edge" data-from="FEB" data-to="Stasiun Pondok Cina" x1="390" y1="225" x2="565" y2="225"/>
+
+          <!-- Clickable Campus Nodes -->
+          {% set map_nodes = [
+            ('RIK', 175, 48, 175, 29),
+            ('FMIPA', 310, 42, 310, 23),
+            ('Vokasi', 465, 42, 465, 23),
+            ('Fasilkom', 155, 122, 92, 126),
+            ('Balairung', 320, 96, 320, 77),
+            ('FT', 435, 108, 465, 97),
+            ('Perpustakaan UI', 285, 142, 285, 168),
+            ('Rektorat', 435, 155, 435, 178),
+            ('Masjid UI', 535, 132, 535, 156),
+            ('Stasiun UI', 625, 96, 625, 76),
+            ('FIB', 130, 210, 130, 236),
+            ('FISIP', 255, 220, 255, 246),
+            ('FEB', 390, 225, 390, 250),
+            ('Stasiun Pondok Cina', 565, 225, 565, 250)
+          ] %}
+          {% for name, cx, cy, tx, ty in map_nodes %}
+            <g class="map-node" data-node="{{ name }}" tabindex="0" role="button" aria-label="Pilih zona {{ name }}">
+              <circle class="node-pulse" cx="{{ cx }}" cy="{{ cy }}" r="12"/>
+              <circle class="node-dot" cx="{{ cx }}" cy="{{ cy }}" r="9"/>
+              <text x="{{ tx }}" y="{{ ty }}" text-anchor="middle">{{ name }}</text>
+            </g>
+          {% endfor %}
+        </svg>
+
+        <div class="zone-info-bar" aria-live="polite">
+          <div style="min-width:0; flex:1;">
+            <strong id="map-zone-name" style="font-size:1.1rem; color:var(--ui-gold);">Fasilkom</strong>
+            <p id="map-zone-note" style="margin:0.2rem 0 0 0; font-size:0.84rem;">
+              Gedung A/B/C Fasilkom UI — laporan ikut dipindai ke 4 zona bertetangga.
+            </p>
+            <div id="map-zone-neighbors" class="neighbor-tag-list"></div>
+          </div>
+          {% if endpoint_exists('items.list_items') %}
+            <a
+              id="map-zone-cta"
+              class="btn btn-accent btn-sm"
+              href="{{ url_for('items.list_items', location_zone='Fasilkom') }}"
+              data-items-url="{{ url_for('items.list_items') }}"
+            >
+              Jelajahi laporan di Fasilkom &rarr;
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </article>
+
+    <!-- Bento Tile 2 (4 cols): Blind Verification -->
+    <article class="bento-card bento-span-4" style="display:flex; flex-direction:column; justify-content:space-between;">
+      <div>
+        <span class="bento-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </span>
+        <h3>Blind Ownership Check</h3>
+        <p style="font-size:0.9rem; color:var(--color-text-secondary);">
+          63,6% mahasiswa UI dalam survei kami mengaku ragu menyerahkan barang temuan karena takut salah orang.
+          Di sini ciri rahasia diisolasi sejak lapisan query database hingga template.
+        </p>
+      </div>
+      <div style="padding:0.85rem; border-radius:0.85rem; background:var(--color-surface-subtle); border:1px solid var(--color-border); font-size:0.82rem;">
+        <strong style="display:block; color:var(--ui-ink);">Partial Unique Index SQLite</strong>
+        <span style="color:var(--color-text-secondary);">Mustahil ada dua klaim <code>APPROVED</code> secara bersamaan untuk satu barang.</span>
+      </div>
+    </article>
+
+    <!-- Bento Tile 3 (6 cols): Smart Matching Engine -->
+    <article class="bento-card bento-span-6">
+      <span class="bento-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg>
+      </span>
+      <h3>Smart Matching Engine Transparan</h3>
+      <p style="font-size:0.92rem; color:var(--color-text-secondary); margin:0;">
+        Normalisasi Unicode NFKC + Jaccard Similarity berbobot 5 faktor (Nama 45%, Kategori 20%, Detail 15%, Lokasi 15%, Waktu 5%) disertai alasan kecocokan yang mudah dibaca, bukan skor kotak hitam.
+      </p>
+    </article>
+
+    <!-- Bento Tile 4 (6 cols): QR Handover & Dual Confirmation -->
+    <article class="bento-card bento-span-6">
+      <span class="bento-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/></svg>
+      </span>
+      <h3>Kamera QR 3 Menit &amp; Transaksi Atomik</h3>
+      <p style="font-size:0.92rem; color:var(--color-text-secondary); margin:0;">
+        Token 32-byte disimpan sebagai hash SHA-256, dilindungi <code>BEGIN IMMEDIATE</code> anti replay-attack, bisa dipindai kamera langsung di HP, dan baru tuntas setelah kedua pihak mengonfirmasi.
+      </p>
+    </article>
+  </div>
 </section>
 {% endblock %}
