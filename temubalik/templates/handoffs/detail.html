@@ -1,6 +1,25 @@
 {% extends "base.html" %}
 {% block title %}Serah Terima QR #{{ claim.id }} — TemuBalik UI{% endblock %}
 
+{% block extra_head %}
+<style>
+  .qr-scanner-wrap {
+    margin-block-end: var(--space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  .qr-reader-box {
+    width: 100%;
+    max-width: 22rem;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-surface-subtle);
+  }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="page-header">
   <div style="min-width: 0;">
@@ -157,13 +176,26 @@
       {% endif %}
 
       <p>
-        Pindai QR di layar HP penemu (salin teks hasil pindainya) atau ketik kode token yang ditampilkan, lalu kirim di bawah ini.
+        Arahkan kamera ke kode QR di layar penemu, atau tempel kode token secara manual di bawah ini.
       </p>
 
-      <form class="form-stack" method="post" action="{{ url_for('handoffs.confirm_claimant_view', claim_id=claim.id) }}" novalidate>
+      <div class="qr-scanner-wrap">
+        <div class="action-row" style="margin-block-start: 0;">
+          <button type="button" class="btn btn-accent" id="btn-start-qr">
+            Buka kamera pindai QR
+          </button>
+          <button type="button" class="btn btn-secondary" id="btn-stop-qr" hidden>
+            Tutup kamera
+          </button>
+        </div>
+        <div id="qr-reader" class="qr-reader-box" hidden></div>
+        <p id="qr-scan-status" class="field-hint" aria-live="polite"></p>
+      </div>
+
+      <form class="form-stack" id="qr-verify-form" method="post" action="{{ url_for('handoffs.confirm_claimant_view', claim_id=claim.id) }}" novalidate>
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="field">
-          <label class="field-label" for="token">Kode hasil pindai QR</label>
+          <label class="field-label" for="token">Kode hasil pindai QR (atau input manual)</label>
           <input
             class="field-input tabular"
             id="token"
@@ -184,7 +216,9 @@
     {% endif %}
   {% endif %}
 </section>
+{% endblock %}
 
+{% block extra_scripts %}
 {% if issued_qr %}
 <script>
 (function () {
@@ -206,6 +240,77 @@
   }
   tick();
 })();
+</script>
+{% endif %}
+
+{% if is_claimant and stage not in ('waiting_finder', 'completed') %}
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+<script>
+window.addEventListener("DOMContentLoaded", function () {
+  var startBtn = document.getElementById("btn-start-qr");
+  var stopBtn = document.getElementById("btn-stop-qr");
+  var readerEl = document.getElementById("qr-reader");
+  var statusEl = document.getElementById("qr-scan-status");
+  var tokenInput = document.getElementById("token");
+  var verifyForm = document.getElementById("qr-verify-form");
+  if (!startBtn || !readerEl || !tokenInput || !verifyForm) return;
+
+  var scanner = null;
+  var isRunning = false;
+
+  function stopScanner() {
+    if (!scanner || !isRunning) {
+      readerEl.hidden = true;
+      stopBtn.hidden = true;
+      startBtn.hidden = false;
+      return Promise.resolve();
+    }
+    isRunning = false;
+    return scanner.stop().catch(function () {}).finally(function () {
+      readerEl.hidden = true;
+      stopBtn.hidden = true;
+      startBtn.hidden = false;
+    });
+  }
+
+  startBtn.addEventListener("click", function () {
+    if (typeof Html5Qrcode === "undefined") {
+      statusEl.textContent = "Library pemindai gagal dimuat. Tempel kode token secara manual di bawah.";
+      return;
+    }
+    readerEl.hidden = false;
+    startBtn.hidden = true;
+    stopBtn.hidden = false;
+    statusEl.textContent = "Membuka kamera... Izinkan akses kamera lalu arahkan ke QR penemu.";
+
+    scanner = scanner || new Html5Qrcode("qr-reader");
+    scanner.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 220, height: 220 } },
+      function (decodedText) {
+        tokenInput.value = String(decodedText || "").trim();
+        statusEl.textContent = "Kode QR terbaca! Sedang memverifikasi...";
+        stopScanner().then(function () {
+          verifyForm.submit();
+        });
+      },
+      function () {}
+    ).then(function () {
+      isRunning = true;
+    }).catch(function () {
+      statusEl.textContent = "Kamera tidak dapat diakses (pastikan memakai HTTPS dan izin kamera aktif). Gunakan input manual di bawah.";
+      readerEl.hidden = true;
+      stopBtn.hidden = true;
+      startBtn.hidden = false;
+    });
+  });
+
+  stopBtn.addEventListener("click", function () {
+    stopScanner().then(function () {
+      statusEl.textContent = "Kamera ditutup.";
+    });
+  });
+});
 </script>
 {% endif %}
 {% endblock %}

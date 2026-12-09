@@ -32,6 +32,13 @@
           </a>
         {% endif %}
 
+        {% if endpoint_exists('stats.index') %}
+          <a class="nav-link" href="{{ url_for('stats.index') }}"
+             {% if request.endpoint == 'stats.index' %}aria-current="page"{% endif %}>
+            Statistik
+          </a>
+        {% endif %}
+
         {% if current_user.is_authenticated %}
           <a class="nav-link" href="{{ url_for('main.dashboard') }}"
              {% if request.endpoint == 'main.dashboard' %}aria-current="page"{% endif %}>
@@ -42,6 +49,13 @@
             <a class="nav-link" href="{{ url_for('matches.list_matches') }}"
                {% if request.endpoint == 'matches.list_matches' %}aria-current="page"{% endif %}>
               Kecocokan
+            </a>
+          {% endif %}
+
+          {% if endpoint_exists('claims.list_claims') %}
+            <a class="nav-link" href="{{ url_for('claims.list_claims') }}"
+               {% if request.endpoint and request.endpoint.startswith('claims.') %}aria-current="page"{% endif %}>
+              Klaim
             </a>
           {% endif %}
 
